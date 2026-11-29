@@ -17,9 +17,26 @@ Lista **priorizada** de épicos e histórias para **Gwan Social Reputation**, co
 | E8 | Administração (painel mínimo) | P1 | UC-ADM-01 |
 | E7 | Moderação | P2 (pós-MVP) | UC-MOD-01 |
 
-**Estado atual:** o **E6 (web)** consome **`/api/v1`** com **`VITE_API_URL`** (feed, perfil, post, próximo, ranking/pessoas a partir do feed). **`apps/api`** persiste em **PostgreSQL** (Prisma). O **mobile** ainda não existe no repositório.
+**Estado atual (conferido no código em 2026-11-29):**
 
-## Histórias (amostra — detalhar na ferramenta de gestão)
+- **E2 entregue no código**: registro, login, refresh rotativo e logout em `/api/v1/auth/*`; perfil em
+  `GET/PATCH /me`, `POST /me/avatar` e `GET /users/:userId`, tudo em PostgreSQL (Prisma).
+- **E3 parcial**: posts, comentários, feed e **avaliação por post** (`POST /posts/:postId/ratings`,
+  inteiro 1..5, sem autoavaliação) e listagem de avaliações recebidas/enviadas. **Não existem
+  interações**, e avaliar não exige interação prévia.
+- **E4/E5 não iniciados**: a reputação é uma **média síncrona** de todas as avaliações recebidas
+  (`SocialScoreService`, default 4.0), sem contexto, sem `computed_at`, sem histórico, sem fila, sem
+  Redis e sem worker.
+- **E6**: a **web** consome `/api/v1` com `VITE_API_URL` (sessão, perfil, feed, post, nearby, criação
+  de post); o **mobile** não existe.
+- **E1 parcial**: workspaces e API em camadas com health; há testes **BDD** (Cucumber, contra
+  PostgreSQL real), mas não há CI, bootstrap nem stack de produção. **E8** não iniciado.
+
+O trabalho em andamento está no [Gwan Social Board](https://github.com/users/rastamansp/projects/13)
+e em [`openspec/changes/`](../../openspec/changes/); a evidência por item fica em
+[project-tasks.md](project-tasks.md).
+
+## Histórias (amostra — o detalhe vive nas issues do board)
 
 | ID | História | Épico | UC |
 |----|----------|-------|-----|
@@ -42,4 +59,4 @@ Lista **priorizada** de épicos e histórias para **Gwan Social Reputation**, co
 
 ## Roadmap evolutivo (resumo)
 
-Ver [mvp-roadmap.md](mvp-roadmap.md) — após MVP: moderação, antifraude, OIDC, observabilidade avançada, testes automatizados (ADR).
+Ver [mvp-roadmap.md](mvp-roadmap.md) — após MVP: moderação, antifraude, OIDC, observabilidade avançada.
