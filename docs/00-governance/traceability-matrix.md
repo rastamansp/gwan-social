@@ -25,9 +25,38 @@ Ligar **objetivo de negócio** → **módulo / caso de uso** → **dados princip
 | Processamento assíncrono antifraude/ranking (evolutivo) | UC-OPS-01 | filas + tabelas de resultado | `worker-python`, Redis |
 | Denúncias e apelações (futuro) | UC-MOD-01 (planejado) | `reports`, `appeals` | `apps/api` + `worker-python` (futuro) |
 
-## Nota sobre implementação atual
+## Estado por UC e change que o cobre (conferido no código em 2026-11-29)
 
-**Autenticação** e **perfil** têm cobertura em **`apps/api` + PostgreSQL** (registo, login, refresh, `GET/PATCH /me`, avatar) e a **web** consome essas rotas com **`VITE_API_URL`**. Objetivos que exigem **interações obrigatórias antes de avaliar**, **pipeline de reputação assíncrona** e **Redis** continuam **em aberto** na matriz. Ver [use-cases.md](../04-application-architecture/use-cases.md).
+Cada UC pendente aponta para a change do OpenSpec (`openspec/changes/<id>/`) e a issue de mesmo id no
+[Gwan Social Board](https://github.com/users/rastamansp/projects/13). Rotas relativas a `/api/v1`.
+
+| UC | Estado | Evidência no código | Change |
+|----|--------|---------------------|--------|
+| UC-AUTH-01 | Entregue | `POST /auth/register`; BDD `auth.feature` | — |
+| UC-AUTH-02 | Entregue | `POST /auth/login`, `/auth/refresh`, `/auth/logout`; BDD `auth.feature` (login) | — |
+| UC-PROF-01 | Entregue | `GET /me`, `GET /users/:userId` | — |
+| UC-PROF-02 | Entregue | `PATCH /me`, `POST /me/avatar` | — |
+| UC-INT-01 | Pendente | não há tabela `interactions` | `add-interactions` ([#4](https://github.com/rastamansp/gwan-social/issues/4)) |
+| UC-RAT-01 | Parcial | `POST /posts/:postId/ratings` (1..5, sem autoavaliação) — não exige interação nem enfileira recálculo | `require-interaction-for-rating` ([#5](https://github.com/rastamansp/gwan-social/issues/5)) |
+| UC-RAT-02 | Entregue (rever com #5) | `GET /users/:userId/ratings/received` e `/given` | `require-interaction-for-rating` ([#5](https://github.com/rastamansp/gwan-social/issues/5)) |
+| UC-REP-01 | Pendente | reputação é média síncrona em `SocialScoreService`; sem fila nem worker | `add-reputation-pipeline` ([#6](https://github.com/rastamansp/gwan-social/issues/6)) |
+| UC-REP-02 | Pendente | sem `reputation_snapshots` nem `computed_at` | `add-reputation-read-api` ([#7](https://github.com/rastamansp/gwan-social/issues/7)) |
+| UC-REP-03 | Pendente | sem `reputation_history` | `add-reputation-read-api` ([#7](https://github.com/rastamansp/gwan-social/issues/7)) |
+| UC-ADM-01 | Pendente | sem papel de usuário no schema | `add-admin-roles` ([#10](https://github.com/rastamansp/gwan-social/issues/10)) |
+| UC-OPS-01 | Pendente (evolutivo) | — | sem change |
+| UC-MOD-01 | Pendente (futuro) | — | sem change |
+
+Fora dos UCs, mas no caminho do MVP:
+
+| Tema | Change |
+|------|--------|
+| E1 — ambiente de dev com um comando (PostgreSQL + Redis + API + web) | `add-dev-bootstrap` ([#1](https://github.com/rastamansp/gwan-social/issues/1)) |
+| E1 — build, lint e testes em todo PR | `add-ci-quality-gates` ([#2](https://github.com/rastamansp/gwan-social/issues/2)) |
+| Deploy — stack de produção no Portainer | `add-production-stack` ([#8](https://github.com/rastamansp/gwan-social/issues/8)) |
+| Documentação navegável (GitHub Pages) | `add-docs-site` ([#9](https://github.com/rastamansp/gwan-social/issues/9)) |
+
+Evidência detalhada em [project-tasks.md](../06-delivery/project-tasks.md). Ver também
+[use-cases.md](../04-application-architecture/use-cases.md).
 
 ## Manutenção
 

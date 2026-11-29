@@ -14,16 +14,27 @@ Definir **fases do MVP** e critérios de pronto para a primeira entrega utilizá
 | **M4 — Reputação assíncrona** | UC-REP-01/02/03 | Worker atualiza snapshots/histórico; leitura via API com `computed_at` |
 | **M5 — Clientes** | `web` e `mobile` consumindo **`/api/v1`** | Telas principais alinhadas aos UC; sem lógica de score no cliente |
 
-**Notas:**
+## Estado atual (conferido no código em 2026-11-29)
 
-- **M1:** na raiz existe Compose **web + Nginx** (e Traefik em produção); **`apps/api`** com **PostgreSQL** (Compose opcional em `apps/api/`) — o critério de pronto da M1 **completo** ainda exige **Redis + worker** e Compose unificado conforme a tabela.
-- **M5:** a **web** já consome **`/api/v1`** com **`VITE_API_URL`**; falta **mobile** e consolidação de telas alinhadas aos UC.
+| Fase | Estado | O que falta | Changes |
+|------|--------|-------------|---------|
+| **M1** | Parcial | Redis, worker, Compose único de dev e bootstrap; CI | add-dev-bootstrap (#1), add-ci-quality-gates (#2) |
+| **M2** | **Pronta no código** — `/api/v1/auth/register\|login\|refresh\|logout`, `GET/PATCH /me`, `POST /me/avatar`, `GET /users/:userId`; cenário BDD `auth.feature` | Erros no formato **alvo** de `api-standards.md` (hoje: corpo padrão do Nest, testado em `errors.feature`) | — |
+| **M3** | Parcial — avaliação **por post** (`POST /posts/:postId/ratings`) e listagem recebidas/enviadas | Interações; exigir interação antes de avaliar; enfileirar recálculo | add-interactions (#4), require-interaction-for-rating (#5) |
+| **M4** | Não iniciada — reputação é média síncrona (`SocialScoreService`) | Fila, worker, snapshots e histórico por contexto, leitura com `computed_at` | add-reputation-pipeline (#6), add-reputation-read-api (#7) |
+| **M5** | Parcial — a **web** consome `/api/v1` | Mobile; ranking deixar de ser ordenado no navegador sobre nota global | add-reputation-read-api (#7) |
+
+Evidência por item em [project-tasks.md](project-tasks.md); trabalho em andamento no
+[Gwan Social Board](https://github.com/users/rastamansp/projects/13). Publicação em produção:
+add-production-stack (#8).
 
 ## Fora do escopo do MVP
 
 - Moderação completa (UC-MOD-01)  
-- Antifraude avançado e ranking global complexo (base em UC-OPS-01 evolutivo)  
-- Testes unitários automatizados (revisável por ADR)
+- Antifraude avançado e ranking global complexo (base em UC-OPS-01 evolutivo)
+
+Testes automatizados **não** estão fora do escopo: a API já tem testes BDD (Cucumber, contra
+PostgreSQL real, em `apps/api/test/bdd/`), e o gate de CI é a change add-ci-quality-gates (#2).
 
 ## Dependências críticas
 
@@ -37,7 +48,7 @@ Definir **fases do MVP** e critérios de pronto para a primeira entrega utilizá
 | **v2** | Experiência e escala | UI completa web+mobile, índices e otimização de leitura |
 | **v3** | Confiança e segurança | Moderação UC-MOD-01, apelações, auditoria expandida |
 | **v4** | Inteligência operacional | Antifraude/ranking avançado, observabilidade, filas externas se necessário |
-| **Contínua** | Plataforma | OIDC/SSO (ADR), testes automatizados (ADR), multi-região |
+| **Contínua** | Plataforma | OIDC/SSO (ADR), ampliar a cobertura de testes, multi-região |
 
 Cada onda deve passar pelo [release-governance-model.md](../00-governance/release-governance-model.md).
 
