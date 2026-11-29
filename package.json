@@ -6,6 +6,9 @@
     "dev:web": "npm run dev --workspace=web",
     "build:web": "npm run build --workspace=web",
     "dev:api": "npm run dev --workspace=api",
-    "build:api": "npm run build --workspace=api"
+    "build:api": "npm run build --workspace=api",
+    "lint:web": "npm run lint --workspace=web",
+    "test:bdd": "npm run test:bdd:ci --workspace=api",
+    "check": "npm run lint:web && npm run build:web && npm run build:api && npm run test:bdd"
   }
 }
