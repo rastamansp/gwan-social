@@ -41,7 +41,7 @@ O que foi decidido, em linguagem direta.
 
 ## Convenção de arquivos
 
-- Pasta: [docs/adr/](../adr/)  
+- Pasta: [docs/adr/](../adr/README.md)  
 - Nome: `NNNN-kebab-case-title.md` (ex.: `0001-redis-bullmq-for-async-jobs.md`)  
 - Numeração sequencial.
 

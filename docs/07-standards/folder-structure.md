@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Definir a **árvore oficial** do repositório: estado **atual** (as-is) e **alvo** (ETAPA 3). Workspaces: **npm** via `package.json` na raiz; `pnpm-workspace.yaml` apenas se **pnpm** for adotado — ver [README.md](../../README.md).
+Definir a **árvore oficial** do repositório: estado **atual** (as-is) e **alvo** (ETAPA 3). Workspaces: **npm** via `package.json` na raiz; `pnpm-workspace.yaml` apenas se **pnpm** for adotado — ver [README.md](https://github.com/rastamansp/gwan-social/blob/main/README.md).
 
 ## Raiz (as-is + alvo)
 
@@ -118,7 +118,7 @@ Funções puras (datas, formatação, validações genéricas) sem acesso a DB/R
 ## `infra/docker` (alvo M1)
 
 - Compose com **PostgreSQL**, **Redis**, **`apps/api`**, `worker-python` e, se aplicável, serviço `web` em dev — **a criar** na ETAPA 3.  
-- Hoje: build e serviço web na **raiz** (`docker-compose.yml`, [docker/](../../docker/)); API isolada em [apps/api/docker-compose.yml](../../apps/api/docker-compose.yml).
+- Hoje: build e serviço web na **raiz** (`docker-compose.yml`, [docker/](https://github.com/rastamansp/gwan-social/tree/main/docker)); API isolada em [apps/api/docker-compose.yml](https://github.com/rastamansp/gwan-social/blob/main/apps/api/docker-compose.yml).
 
 ## Documentação
 

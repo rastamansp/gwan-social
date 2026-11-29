@@ -40,7 +40,7 @@ Descrever **aplicações**, **pacotes compartilhados** e **bounded contexts lóg
 | `packages/shared-utils` | TS | Funções puras reutilizáveis (sem I/O) |
 | `infra/docker` | Docker Compose | Orquestração local da **stack completa** (alvo M1 — a criar) |
 | Raiz: `docker-compose*.yml` + `docker/` | Docker / Nginx | **Implementado:** build estático da web + serviço Nginx; variante produção com Traefik — ver [deployment-view.md](../05-technology-architecture/deployment-view.md) |
-| [apps/api/docker-compose.yml](../../apps/api/docker-compose.yml) | Docker | **Implementado:** imagem da API isolada (porta host por omissão **4000**) |
+| [apps/api/docker-compose.yml](https://github.com/rastamansp/gwan-social/blob/main/apps/api/docker-compose.yml) | Docker | **Implementado:** imagem da API isolada (porta host por omissão **4000**) |
 
 ## Bounded contexts (lógicos)
 

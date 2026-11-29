@@ -51,4 +51,4 @@ Definir regras **práticas e verificáveis** para o monorepo **gwan-social** (pr
 
 ## Relação com `.cursorrules`
 
-O arquivo [`.cursorrules`](../../.cursorrules) na raiz reforça estes princípios para toda implementação e revisão.
+O arquivo [`.cursorrules`](https://github.com/rastamansp/gwan-social/blob/main/.cursorrules) na raiz reforça estes princípios para toda implementação e revisão.

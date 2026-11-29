@@ -18,7 +18,7 @@ Garantir que **cada release** tenha avaliação de impacto, rastreabilidade (neg
 2. **Avaliação de impacto arquitetural** — preencher seção “Impacto” (abaixo).  
 3. **ADR?** — se mudança relevante (stack, integração, modelo de dados, segurança), criar `docs/adr/NNNN-*.md`.  
 4. **Atualização de artefatos** — `traceability-matrix.md`, `data-entities.md` / `domain-model.md` se dados mudarem; `integration-patterns.md` se integração mudar.  
-5. **Implementação** — conforme [`.cursorrules`](../../.cursorrules).  
+5. **Implementação** — conforme [`.cursorrules`](https://github.com/rastamansp/gwan-social/blob/main/.cursorrules).  
 6. **Checklist** — [architecture-review-checklist.md](architecture-review-checklist.md).  
 7. **Release** — nota de release referenciando ADRs e UCs tocados.
 
@@ -52,7 +52,7 @@ Copiar para a descrição do PR ou issue de release:
 ## Versionamento da baseline documental
 
 - Incrementar **Versão da baseline** em [docs/README.md](../README.md) quando houver mudança estrutural acordada (ex.: novo bounded context).  
-- Revisar [`.cursorrules`](../../.cursorrules) quando limites entre camadas ou serviços mudarem (ver [cursorrules-standards.md](../07-standards/cursorrules-standards.md)).
+- Revisar [`.cursorrules`](https://github.com/rastamansp/gwan-social/blob/main/.cursorrules) quando limites entre camadas ou serviços mudarem (ver [cursorrules-standards.md](../07-standards/cursorrules-standards.md)).
 
 ## Fluxo visual
 

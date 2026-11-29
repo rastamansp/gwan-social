@@ -2,14 +2,14 @@
 
 ## Objetivo
 
-Documentar o **modelo relacional** aplicado na API (`apps/api`) via **Prisma**. O ficheiro [`gwan-social.fixtures.json`](../../apps/web/src/data/fixtures/gwan-social.fixtures.json) (`schemaVersion` 2) continua a ser **fonte opcional do `prisma seed`**, alinhada ao domínio; **não** alimenta a API nem a SPA em runtime. O diagrama conceitual de negócio continua em [domain-model.md](domain-model.md); este ficheiro descreve **tabelas e FKs** reais.
+Documentar o **modelo relacional** aplicado na API (`apps/api`) via **Prisma**. O ficheiro [`gwan-social.fixtures.json`](https://github.com/rastamansp/gwan-social/blob/main/apps/web/src/data/fixtures/gwan-social.fixtures.json) (`schemaVersion` 2) continua a ser **fonte opcional do `prisma seed`**, alinhada ao domínio; **não** alimenta a API nem a SPA em runtime. O diagrama conceitual de negócio continua em [domain-model.md](domain-model.md); este ficheiro descreve **tabelas e FKs** reais.
 
 ## Ligação
 
-- Variável de ambiente **`DATABASE_URL`** (PostgreSQL), definida em `apps/api/.env` (não commitado). Ver [`apps/api/.env.example`](../../apps/api/.env.example).
-- Migrations versionadas em [`apps/api/prisma/migrations/`](../../apps/api/prisma/migrations/).
-- Schema Prisma: [`apps/api/prisma/schema.prisma`](../../apps/api/prisma/schema.prisma).
-- **Seeders (código):** [`apps/api/prisma/seeds/`](../../apps/api/prisma/seeds/) — módulos por tabela (`seedUsers`, `seedPosts`, …) e [`runAllSeeds.ts`](../../apps/api/prisma/seeds/runAllSeeds.ts); a entrada [`prisma/seed.ts`](../../apps/api/prisma/seed.ts) só orquestra. A fonte de dados por omissão é **`gwan-social.fixtures.json`** (`FIXTURES_PATH` opcional para outro caminho). *Melhoria futura:* migrar seeds para dados TS/SQL inline e tornar o JSON opcional. Após o seed principal, [`seedDemoAuthorWithPosts.ts`](../../apps/api/prisma/seeds/seedDemoAuthorWithPosts.ts) cria um utilizador **só na base** com duas postagens e **amizades aceites** com utilizadores seed (login **`gwanseed_posts`** / **`DemoPosts123!`**, ver ficheiro para o UUID do perfil).
+- Variável de ambiente **`DATABASE_URL`** (PostgreSQL), definida em `apps/api/.env` (não commitado). Ver [`apps/api/.env.example`](https://github.com/rastamansp/gwan-social/blob/main/apps/api/.env.example).
+- Migrations versionadas em [`apps/api/prisma/migrations/`](https://github.com/rastamansp/gwan-social/tree/main/apps/api/prisma/migrations).
+- Schema Prisma: [`apps/api/prisma/schema.prisma`](https://github.com/rastamansp/gwan-social/blob/main/apps/api/prisma/schema.prisma).
+- **Seeders (código):** [`apps/api/prisma/seeds/`](https://github.com/rastamansp/gwan-social/tree/main/apps/api/prisma/seeds) — módulos por tabela (`seedUsers`, `seedPosts`, …) e [`runAllSeeds.ts`](https://github.com/rastamansp/gwan-social/blob/main/apps/api/prisma/seeds/runAllSeeds.ts); a entrada [`prisma/seed.ts`](https://github.com/rastamansp/gwan-social/blob/main/apps/api/prisma/seed.ts) só orquestra. A fonte de dados por omissão é **`gwan-social.fixtures.json`** (`FIXTURES_PATH` opcional para outro caminho). *Melhoria futura:* migrar seeds para dados TS/SQL inline e tornar o JSON opcional. Após o seed principal, [`seedDemoAuthorWithPosts.ts`](https://github.com/rastamansp/gwan-social/blob/main/apps/api/prisma/seeds/seedDemoAuthorWithPosts.ts) cria um utilizador **só na base** com duas postagens e **amizades aceites** com utilizadores seed (login **`gwanseed_posts`** / **`DemoPosts123!`**, ver ficheiro para o UUID do perfil).
 
 ## Comandos (na pasta `apps/api`)
 
@@ -17,7 +17,7 @@ Documentar o **modelo relacional** aplicado na API (`apps/api`) via **Prisma**. 
 |--------|-----------|
 | `npx prisma migrate deploy` | Aplica migrations pendentes (CI / produção). |
 | `npx prisma migrate dev` | Cria/aplica migrations em desenvolvimento. |
-| `npm run prisma:seed` | Executa [`prisma/seed.ts`](../../apps/api/prisma/seed.ts) → [`seeds/runAllSeeds.ts`](../../apps/api/prisma/seeds/runAllSeeds.ts) (idempotente; `FIXTURES_PATH` opcional). |
+| `npm run prisma:seed` | Executa [`prisma/seed.ts`](https://github.com/rastamansp/gwan-social/blob/main/apps/api/prisma/seed.ts) → [`seeds/runAllSeeds.ts`](https://github.com/rastamansp/gwan-social/blob/main/apps/api/prisma/seeds/runAllSeeds.ts) (idempotente; `FIXTURES_PATH` opcional). |
 | `npm run prisma:studio` | UI de inspeção dos dados. |
 
 A API Nest serve leitura e escrita via **PrismaService** sobre PostgreSQL; o seed povoa a base para desenvolvimento e testes.
