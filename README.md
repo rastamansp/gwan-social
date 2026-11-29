@@ -33,7 +33,7 @@
 
 **Gwan Social Reputation** explora **reputação por contexto** — não uma “nota social única” que define o valor de uma pessoa. A ideia é considerar dimensões diferentes de interação (convivência, confiança em transações, colaboração, comunidade, etc.) e evoluir para regras de negócio rastreáveis.
 
-O repositório é um **monorepo** com **app web** (React + Vite) e **API Nest** (`apps/api`) sobre **PostgreSQL**. A SPA espera **`VITE_API_URL`** apontando para **`/api/v1`** (ex.: `http://localhost:4000/api/v1`); sem isso, os ecrãs sociais mostram instruções para configurar a API. A instância pública alvo está em **https://social.gwan.com.br/** (meta tags Open Graph em `apps/web/index.html`).
+O repositório é um **monorepo** com **app web** (React + Vite) e **API Nest** (`apps/api`) sobre **PostgreSQL**. A SPA espera **`VITE_API_URL`** apontando para **`/api/v1`** (ex.: `http://localhost:3010/api/v1`); sem isso, os ecrãs sociais mostram instruções para configurar a API. A instância pública alvo está em **https://social.gwan.com.br/** (meta tags Open Graph em `apps/web/index.html`).
 
 O projeto serve para estudar:
 
@@ -108,7 +108,7 @@ O **Gwan Social** usa isso como gancho, não como cópia: foco em **reputação 
 - **Perfil público** (`/user/:userId`): momentos e separadores via endpoints de utilizador na API.
 - **Criar postagem** (`/user/create-post`): assistente `content` → `media` → `review`; **`POST /me/posts`** (multipart; MinIO se configurado).
 - **Editar perfil** (`/user/:userId/edit`): **`PATCH /me`** alinhado à sessão.
-- **Dados HTTP:** com **`VITE_API_URL`** (ex.: `http://localhost:4000/api/v1`), feed, post, próximo, perfil, pessoas/ranking (a partir do feed) e **`GET /me`** usam a API; sem variável, mensagens pedem configurar a variável — **sem fixtures em bundle**.
+- **Dados HTTP:** com **`VITE_API_URL`** (ex.: `http://localhost:3010/api/v1`), feed, post, próximo, perfil, pessoas/ranking (a partir do feed) e **`GET /me`** usam a API; sem variável, mensagens pedem configurar a variável — **sem fixtures em bundle**.
 - **Autenticação:** `/login` e `/register` contra **`/auth/*`** quando a API está configurada; tokens em `localStorage`; conta **`demo` / `demo123`** se existir na base (seed).
 - **Sessão e perfil “eu”:** `SessionUserContext` + `AuthContext` para alinhar UI ao usuário autenticado.
 - **Landing institucional** (`/presentation`) fora do shell principal da app.
@@ -184,7 +184,7 @@ docker compose -f docker-compose-production.yml up --build -d
 ```
 
 - **`GWAN_SOCIAL_HOST`**: domínio na regra Traefik `Host(\`…\`)`; omissão: `social.gwan.com.br`. URL pública completa: **https://social.gwan.com.br/**.
-- **`VITE_*`**: definir no `.env` **antes** do build — variáveis de **build-time** do Vite. Para apontar à API Nest em dev, usar por exemplo **`VITE_API_URL=http://localhost:4000/api/v1`** (omissão no compose de produção alinhada em [`docker-compose-production.yml`](docker-compose-production.yml) / [`docker/Dockerfile`](docker/Dockerfile)).
+- **`VITE_*`**: definir no `.env` **antes** do build — variáveis de **build-time** do Vite. Para apontar à API Nest em dev, usar por exemplo **`VITE_API_URL=http://localhost:3010/api/v1`** (omissão no compose de produção alinhada em [`docker-compose-production.yml`](docker-compose-production.yml) / [`docker/Dockerfile`](docker/Dockerfile)).
 
 #### Checklist antes de subir (produção)
 
@@ -195,22 +195,54 @@ docker compose -f docker-compose-production.yml up --build -d
 
 O compose de produção na raiz **só** publica a **SPA estática**; a API Nest não faz parte desse ficheiro — ver [`docs/05-technology-architecture/deployment-view.md`](docs/05-technology-architecture/deployment-view.md).
 
-### Desenvolvimento local (Node)
+<a id="instalacao"></a>
 
-Requisitos: **Node.js 20+** (recomendado **22**), **npm 10+**.
+### Instalação (desenvolvimento local)
 
-```bash
-npm install
-npm run dev:web
+Requisitos: **Node.js 20+** (recomendado **22**), **npm 10+** e **Docker** com Compose v2. No
+Windows, o ponto de entrada é o [`make.ps1`](make.ps1) (funciona no Windows PowerShell 5.1).
+
+Num clone novo, na raiz do repositório:
+
+```powershell
+.\make.ps1 setup     # copia apps/api/.env.example e apps/web/.env.example para .env (nunca sobrescreve)
+.\make.ps1 install   # npm ci (workspaces)
+.\make.ps1 infra     # PostgreSQL :5443 e Redis :6390 (docker-compose.infra.yml), espera ficarem healthy
+.\make.ps1 migrate   # prisma generate + prisma migrate deploy
+.\make.ps1 seed      # dados de exemplo + conta demo / demo123
+.\make.ps1 dev       # API http://localhost:3010 e web http://localhost:5183 (Ctrl+C encerra os dois)
 ```
 
-Abre o endereço que o Vite indicar (geralmente **http://localhost:5173**).
+Depois, abra **http://localhost:5183/login** e entre com **`demo` / `demo123`**.
+
+| Alvo | O que faz |
+|------|-----------|
+| `setup` | Copia os `.env.example`. Se o `.env` já existe, avisa e não toca nele. **Não gera segredo**: `JWT_SECRET` e `MINIO_*` ficam a seu critério (em dev a API usa um segredo de desenvolvimento) |
+| `health` | Confere PostgreSQL, Redis, `GET /api/v1/health` e a web; sai com código 1 se algo falhar |
+| `down` | Para a infra e **preserva** os dados nos volumes. Para apagar: `docker compose -p gwan-social-dev -f docker-compose.infra.yml down -v` |
+
+**Portas do slot 10** do ecossistema GWAN — API **3010**, Vite **5183**, PostgreSQL **5443**, Redis
+**6390** — escolhidas para conviver com outros apps na mesma máquina (as antigas 4000/5173 colidiam).
+O Vite usa `strictPort`: se a 5183 estiver ocupada ele falha em vez de mudar de porta, porque a origem
+precisa bater com o `CORS_ORIGINS` da API. Quem já tinha um `apps/api/.env` ou `apps/web/.env` com
+4000/5173 precisa atualizá-los à mão (o `setup` não sobrescreve).
+
+Sem `make.ps1` (Linux/macOS), a mesma sequência:
+
+```bash
+cp -n apps/api/.env.example apps/api/.env; cp -n apps/web/.env.example apps/web/.env
+npm ci
+docker compose -p gwan-social-dev -f docker-compose.infra.yml up -d --wait
+npm run prisma:generate --workspace=api && npm run prisma:deploy --workspace=api
+npm run prisma:seed --workspace=api
+npm run dev          # API + web juntas (scripts/dev.mjs); ou dev:api / dev:web em separado
+```
 
 <a id="integracao-spa-api"></a>
 
 #### Integração SPA ↔ API
 
-- Copiar [`apps/web/.env.example`](apps/web/.env.example) para **`apps/web/.env`** e definir **`VITE_API_URL=http://localhost:4000/api/v1`** — URL **completa** até `/api/v1`.
+- Copiar [`apps/web/.env.example`](apps/web/.env.example) para **`apps/web/.env`** e definir **`VITE_API_URL=http://localhost:3010/api/v1`** — URL **completa** até `/api/v1`.
 - Com **`VITE_API_URL` vazia ou ausente**, os ecrãs sociais mostram aviso para configurar a API (sem dados mock em JSON).
 - Com a variável e **`npm run dev:api`**, feed, post, próximo, perfis e sessão usam **`/api/v1`**; falhas de rede mostram erro conforme cada ecrã.
 - **CORS:** origem do Vite em **`CORS_ORIGINS`** — ver [`apps/api/docker-compose.yml`](apps/api/docker-compose.yml).
@@ -239,11 +271,11 @@ npm run dev:api
 
 - **Arquitectura (resumo):** `presentation/http/v1`, `application` (casos de uso, mappers, paginação), `infrastructure/prisma` (+ storage público quando aplicável).
 
-- **URL base:** `http://localhost:4000` (override com `PORT` no ambiente).
-- **Swagger UI:** **`/api/`** (`/api` redireciona com barra final para os assets). Ex.: [http://localhost:4000/api/](http://localhost:4000/api/). Com o Vite a correr, [http://localhost:5173/api/](http://localhost:5173/api/) também funciona (*proxy* inclui `/api/v1`, `/api/openapi.json` e o UI) — é preciso **`npm run dev:api`** noutro terminal.
+- **URL base:** `http://localhost:3010` (override com `PORT` no ambiente).
+- **Swagger UI:** **`/api/`** (`/api` redireciona com barra final para os assets). Ex.: [http://localhost:3010/api/](http://localhost:3010/api/). Com o Vite a correr, [http://localhost:5183/api/](http://localhost:5183/api/) também funciona (*proxy* inclui `/api/v1`, `/api/openapi.json` e o UI) — é preciso **`npm run dev:api`** noutro terminal.
 - **OpenAPI JSON:** **`/api/openapi.json`** — documento gerado pelo `@nestjs/swagger` (codegen, Postman, etc.).
 - **Prefixo REST:** `/api/v1` (ex.: `GET /api/v1/health`, `GET /api/v1/feed?limit=5&cursor=…`).
-- **CORS:** por defeito **`http://localhost:5173`** e **`127.0.0.1:5173`**; em Docker usa-se **`CORS_ORIGINS`** (vírgulas). Ver [`apps/api/docker-compose.yml`](apps/api/docker-compose.yml).
+- **CORS:** por defeito **`http://localhost:5183`** e **`127.0.0.1:5183`**; em Docker usa-se **`CORS_ORIGINS`** (vírgulas). Ver [`apps/api/docker-compose.yml`](apps/api/docker-compose.yml).
 - **`PUBLIC_API_URL`:** opcional; ajusta o campo `servers` no OpenAPI e os links JSON da rota `GET /` (útil atrás de proxy ou outra porta publicada).
 - **Seed (fixtures JSON):** opcional via **`FIXTURES_PATH`** ou caminho por omissão para o JSON da web — ver [`apps/api/.env.example`](apps/api/.env.example).
 - **PostgreSQL (Prisma):** **`DATABASE_URL`**, `npm run prisma:migrate` e `npm run prisma:seed` em **`apps/api`** — [database-schema-physical.md](docs/03-data-architecture/database-schema-physical.md).
@@ -265,7 +297,7 @@ docker compose -f apps/api/docker-compose.yml up --build
 ```
 
 - **URL:** `http://localhost:4000` (mapear outra porta com `API_PORT=3001 docker compose -f apps/api/docker-compose.yml up --build`).
-- **CORS:** variável `CORS_ORIGINS` (lista separada por vírgulas); o compose define por defeito Vite (`5173`) e Nginx local da web (`8080`).
+- **CORS:** variável `CORS_ORIGINS` (lista separada por vírgulas); o compose define por defeito Vite (`5183`) e Nginx local da web (`8080`).
 - **Imagem:** [`docker/Dockerfile.api`](docker/Dockerfile.api) — build da API; `DATABASE_URL` e segredos via ambiente do compose.
 
 ---

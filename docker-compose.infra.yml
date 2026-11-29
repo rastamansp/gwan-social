@@ -1,0 +1,52 @@
+# Gwan Social — infraestrutura de DESENVOLVIMENTO local (slot 10 do ecossistema GWAN).
+#
+#   .\make.ps1 infra        (sobe e espera ficar healthy)
+#   .\make.ps1 down         (para; os dados ficam nos volumes)
+#
+# Equivalente manual:
+#   docker compose -p gwan-social-dev -f docker-compose.infra.yml up -d --wait
+#
+# Portas do slot 10: PostgreSQL 5443, Redis 6390 — não colidem com os outros apps do ecossistema
+# rodando na mesma máquina. As credenciais abaixo são de desenvolvimento local e NÃO valem para
+# produção (produção usa o PostgreSQL da infraestrutura, configurado no orquestrador).
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: gwan_social_dev
+      POSTGRES_USER: gwan_social
+      POSTGRES_PASSWORD: gwan_social_dev
+    ports:
+      - "${GS_POSTGRES_PORT:-5443}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      # TCP puro: barato e sem subir cliente. Durante o initdb o servidor temporário só escuta no
+      # socket unix, então a porta só abre quando o banco já aceita conexão.
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/5432'"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 30s
+      start_interval: 2s
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "${GS_REDIS_PORT:-6390}:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 6379"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+      start_interval: 2s
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  redis-data:

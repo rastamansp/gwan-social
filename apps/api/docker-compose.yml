@@ -16,5 +16,5 @@ services:
       PORT: 4000
       FIXTURES_PATH: /data/gwan-social.fixtures.json
       # Front local (Vite), web Docker (8080) e variantes
-      CORS_ORIGINS: "${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080,http://127.0.0.1:8080}"
+      CORS_ORIGINS: "${CORS_ORIGINS:-http://localhost:5183,http://127.0.0.1:5183,http://localhost:8080,http://127.0.0.1:8080}"
     restart: unless-stopped

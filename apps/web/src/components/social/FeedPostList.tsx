@@ -313,7 +313,7 @@ export function FeedPostList() {
           Define <code className="rounded bg-muted px-1.5 py-0.5 text-xs">VITE_API_URL</code> no{' '}
           <code className="rounded bg-muted px-1.5 py-0.5 text-xs">apps/web/.env</code> (ex.:{' '}
           <code className="rounded bg-muted px-1.5 py-0.5 text-xs">
-            http://localhost:4000/api/v1
+            http://localhost:3010/api/v1
           </code>
           ) e reinicia o Vite para ver o feed.
         </p>
