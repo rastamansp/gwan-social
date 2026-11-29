@@ -14,6 +14,3 @@ createRoot(document.getElementById('root')!).render(
     </SessionUserProvider>
   </StrictMode>,
 )
-
-// PROVA DE CI (revertida no commit seguinte): erro de tipo proposital.
-export const ciProbe: number = "nao-e-numero"
