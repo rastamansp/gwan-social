@@ -30,6 +30,14 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - run: npm ci
+      # O package-lock.json foi gerado no Windows e omite os binários opcionais de Linux
+      # (npm#4828) — mesmo contorno de docker/Dockerfile, com as versões do lockfile.
+      - name: Binários nativos Linux (rollup, lightningcss, tailwind oxide)
+        run: >-
+          npm install --workspace=web --no-save
+          @rollup/rollup-linux-x64-gnu@4.59.0
+          lightningcss-linux-x64-gnu@1.32.0
+          @tailwindcss/oxide-linux-x64-gnu@4.2.2
       - run: npm run lint:web
       - run: npm run build:web
 
