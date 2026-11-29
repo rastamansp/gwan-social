@@ -3,6 +3,10 @@ import { InfrastructureModule } from '../infrastructure/infrastructure.module'
 import { GetFeedUseCase } from './use-cases/get-feed.use-case'
 import { GetHealthUseCase } from './use-cases/get-health.use-case'
 import { CreateUserPostUseCase } from './use-cases/create-user-post.use-case'
+import { ConfirmInteractionUseCase } from './use-cases/confirm-interaction.use-case'
+import { DeclineInteractionUseCase } from './use-cases/decline-interaction.use-case'
+import { ListMyInteractionsUseCase } from './use-cases/list-my-interactions.use-case'
+import { RequestInteractionUseCase } from './use-cases/request-interaction.use-case'
 import { CommentPostUseCase } from './use-cases/comment-post.use-case'
 import { DeleteCommentUseCase } from './use-cases/delete-comment.use-case'
 import { DeletePostUseCase } from './use-cases/delete-post.use-case'
@@ -36,6 +40,10 @@ const useCases = [
   ListUsersUseCase,
   UpdateMyProfileUseCase,
   UploadProfileAvatarUseCase,
+  RequestInteractionUseCase,
+  ConfirmInteractionUseCase,
+  DeclineInteractionUseCase,
+  ListMyInteractionsUseCase,
 ]
 
 @Module({

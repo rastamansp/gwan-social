@@ -18,7 +18,7 @@ Listar **tabelas/conceitos** principais, relacionamentos e separação entre **d
 |--------|-----------|--------|
 | `users` | Conta, credenciais ou referência a provedor | Não armazenar senha em claro |
 | `profiles` | Dados de perfil | FK `user_id` |
-| `interactions` | Interações entre usuários | Índices por `from_user_id`, `to_user_id`, `created_at` |
+| `interactions` | Interações entre usuários | Índices por `from_user_id`, `to_user_id`, `created_at`; `context_type` (`social`/`transaction`/`collaboration`/`community`), `status` (`pending`/`confirmed`/`declined`), `source` opcional; CHECK `interactions_not_self` (`from_user_id <> to_user_id`). Só vale como precondição de avaliação depois de `confirmed` pelo destinatário |
 | `ratings` | Avaliações | FKs para usuários; possível FK opcional para `interaction_id` |
 | `reputation_snapshots` | Valor atual por usuário (+ contexto) | Desnormalizado para leitura rápida |
 | `reputation_history` | Linhas de histórico de score | Volume alto — estratégia de partição/arquivamento em [data-lifecycle.md](data-lifecycle.md) |

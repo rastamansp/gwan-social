@@ -48,6 +48,7 @@ async function bootstrap() {
     .addTag('Feed e posts')
     .addTag('Sessão')
     .addTag('Utilizadores')
+    .addTag('Interações')
     .addTag('Autenticação')
     .addBearerAuth()
     .build()

@@ -14,6 +14,7 @@ module.exports = {
       path.join(bddRoot, 'support', 'hooks.ts'),
       path.join(bddRoot, 'step-definitions', 'http.steps.ts'),
       path.join(bddRoot, 'step-definitions', 'auth.steps.ts'),
+      path.join(bddRoot, 'step-definitions', 'interactions.steps.ts'),
     ],
     format: ['progress'],
     formatOptions: { snippetInterface: 'async-await' },
