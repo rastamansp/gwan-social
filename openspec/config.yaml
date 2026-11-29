@@ -1,0 +1,42 @@
+schema: spec-driven
+
+context: |
+  Gwan Social Reputation: rede social experimental de reputação CONTEXTUAL (gancho: Nosedive / Black
+  Mirror) — não existe "nota única de valor humano". Slot 10 do gwan-infra; dev API 3010, web 5183,
+  Postgres 5443, Redis 6390. Domínio público a decidir (social.gwan.cloud recomendado). Deploy SOMENTE
+  pelo Portainer; CI roda teste, nunca publica. Repositório PÚBLICO: nada de segredo, IP de servidor ou
+  credencial em código, change, issue ou commit.
+
+  Stack: monorepo npm workspaces. apps/api NestJS 11 + Prisma 6 + PostgreSQL, JWT (access + refresh
+  rotativo), argon2, Swagger em /api/, REST em /api/v1. apps/web React 19 + Vite 6 + React Router 7 +
+  Tailwind v4 (SPA servida por nginx; VITE_API_URL é build-time). Storage de imagem em MinIO/S3
+  (opcional). Testes da API em BDD (Cucumber, apps/api/test/bdd) contra Postgres real.
+
+  Arquitetura da API: presentation/http/v1 (controllers finos) -> application (use cases, mappers) ->
+  infrastructure (prisma, storage). Regra de negócio NUNCA em controller nem em componente React.
+
+  Domínio (docs/01-architecture-vision/application-definition.md e docs/03-data-architecture/):
+  users, posts, comments, ratings, friendships, post_mentions já existem. Faltam interactions,
+  reputation_snapshots e reputation_history.
+
+  Invariantes que nenhuma change pode violar:
+  - Reputação é por contexto (context_type); nenhuma tela ou endpoint apresenta média global como "a"
+    nota da pessoa.
+  - Regra-alvo: só se avalia alguém depois de uma interação registrada entre os dois.
+  - Ninguém avalia a si mesmo; avaliação é inteiro 1..5.
+  - O cliente (web/mobile) NUNCA calcula reputação: só exibe o que a API devolve, com computed_at.
+  - Histórico de reputação é append-only; reavaliar não apaga a avaliação anterior do histórico.
+  - Todo payload de fila carrega schema_version (docs/04-application-architecture/integration-patterns.md).
+
+  Convenções: casos de uso citados como UC-XXX-NN e épicos como E1..E8 (docs/06-delivery/backlog.md);
+  commits convencionais; identificadores em inglês, textos de UI e de docs em português; erros HTTP
+  conforme docs/07-standards/api-standards.md. Toda change tem issue no board "Gwan Social Board" do
+  GitHub, com o mesmo id no título.
+
+  Estado (2026-11-29): web consome /api/v1 (feed, post, nearby, perfil, sessão); API com auth,
+  feed, posts, comentários, ratings por post e upload; reputação hoje é média síncrona de todas as
+  avaliações recebidas (SocialScoreService, default 4.0 para quem não tem avaliação); sem CI, sem
+  bootstrap make.ps1, sem stack de produção, sem DNS.
+
+  Documentação canônica vive em docs/ deste repositório (TOGAF) e o registro de orquestração em
+  gwan-infra/apps/gwan-social/ — OpenSpec cobre o fluxo de changes, não substitui docs/.
