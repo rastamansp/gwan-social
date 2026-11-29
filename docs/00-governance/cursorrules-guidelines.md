@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Explicar **por que** cada grupo de regras existe no arquivo [`.cursorrules`](../../.cursorrules) na raiz do repositório, como isso favorece **reuso**, **consistência entre releases** e **governança arquitetural prática**.
+Explicar **por que** cada grupo de regras existe no arquivo [`.cursorrules`](https://github.com/rastamansp/gwan-social/blob/main/.cursorrules) na raiz do repositório, como isso favorece **reuso**, **consistência entre releases** e **governança arquitetural prática**.
 
 ## Mapa: grupo de regras → propósito
 
@@ -41,7 +41,7 @@ Explicar **por que** cada grupo de regras existe no arquivo [`.cursorrules`](../
 Quando a arquitetura mudar (novo canal de integração, novo app):
 
 1. Atualizar `/docs` (definição da aplicação, visão, integração, dados).  
-2. Atualizar [`.cursorrules`](../../.cursorrules) de forma mínima e coesa.  
+2. Atualizar [`.cursorrules`](https://github.com/rastamansp/gwan-social/blob/main/.cursorrules) de forma mínima e coesa.  
 3. Registrar ADR se for decisão relevante.  
 4. Sincronizar [cursorrules-standards.md](../07-standards/cursorrules-standards.md).
 

@@ -24,7 +24,7 @@ Convenções **mínimas** para NestJS, Python, React e React Native no monorepo 
 ## React (`apps/web`)
 
 - **Containers** (hooks, dados) vs **componentes** de apresentação.  
-- Chamadas HTTP via cliente centralizado; tipos de [shared-types](../../packages/shared-types) (quando existir).  
+- Chamadas HTTP via cliente centralizado; tipos de `packages/shared-types` (quando existir).  
 - **Proibido:** calcular score de reputação no cliente além de formatação.
 
 ## React Native (`apps/mobile`)

@@ -10,3 +10,7 @@ coverage
 
 # Ficheiros temporários para curl --data-binary (credenciais / testes locais)
 apps/api/.curl-tmp-*.json
+
+# Site gerado pelo MkDocs (mkdocs build)
+site/
+_site/

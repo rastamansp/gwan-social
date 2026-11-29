@@ -10,7 +10,7 @@ Arquivo **versionado no Git** para acompanhar etapas macro, fases do MVP e itens
 2. Use a coluna **Notas / PR** para referência (opcional).  
 3. Ao mudar escopo relevante, alinhar [application-definition.md](../01-architecture-vision/application-definition.md), UCs e matriz (governança em [release-governance-model.md](../00-governance/release-governance-model.md)).
 
-**Atalho na raiz do repositório:** [PROJECT_TASKS.md](../../PROJECT_TASKS.md)
+**Atalho na raiz do repositório:** [PROJECT_TASKS.md](https://github.com/rastamansp/gwan-social/blob/main/PROJECT_TASKS.md)
 
 ---
 
@@ -30,9 +30,9 @@ Referência: [mvp-roadmap.md](mvp-roadmap.md), [backlog.md](backlog.md).
 
 ### M1 — Fundações
 
-- [x] `package.json` raiz com **npm workspaces** (`apps/*`, `packages/*`) — ver [README.md](../../README.md) (`pnpm-workspace.yaml` opcional quando adotar pnpm)
-- [x] Compose na raiz + [docker/Dockerfile](../../docker/Dockerfile): **apenas** build da web e Nginx (`docker-compose.yml`, `docker-compose-production.yml` com Traefik) — **não** substitui o Compose M1 com Postgres, Redis, API e worker
-- [x] `apps/api`: NestJS — `presentation/http/v1`, `application` (use cases), `infrastructure/prisma`, prefixo **`/api/v1`**, OpenAPI/Swagger — ver [README.md](../../README.md)
+- [x] `package.json` raiz com **npm workspaces** (`apps/*`, `packages/*`) — ver [README.md](https://github.com/rastamansp/gwan-social/blob/main/README.md) (`pnpm-workspace.yaml` opcional quando adotar pnpm)
+- [x] Compose na raiz + [docker/Dockerfile](https://github.com/rastamansp/gwan-social/blob/main/docker/Dockerfile): **apenas** build da web e Nginx (`docker-compose.yml`, `docker-compose-production.yml` com Traefik) — **não** substitui o Compose M1 com Postgres, Redis, API e worker
+- [x] `apps/api`: NestJS — `presentation/http/v1`, `application` (use cases), `infrastructure/prisma`, prefixo **`/api/v1`**, OpenAPI/Swagger — ver [README.md](https://github.com/rastamansp/gwan-social/blob/main/README.md)
 - [x] `apps/api`: persistência **PostgreSQL** (Prisma) e **auth JWT** (`/auth/*`, `/me`, posts do utilizador) — ver [api-standards.md](../07-standards/api-standards.md)
 - [ ] `apps/api`: publicação em fila e envelope normativo `{ data, meta }` (alinhamento futuro a [api-standards.md](../07-standards/api-standards.md))
 - [ ] `apps/worker-python`: esqueleto FastAPI + worker + consumo Redis (conforme ADR futuro)
@@ -40,7 +40,7 @@ Referência: [mvp-roadmap.md](mvp-roadmap.md), [backlog.md](backlog.md).
 - [ ] `packages/shared-utils` mínimo (se necessário na M1)
 - [ ] `infra/docker`: Docker Compose (PostgreSQL + Redis + serviços app)
 - [ ] Healthcheck API; worker conecta Redis/DB
-- [ ] Documentar comando de subida local da **stack M1** no README ou em `infra/docker` (documentação Docker da **web** já na raiz [README.md](../../README.md))
+- [ ] Documentar comando de subida local da **stack M1** no README ou em `infra/docker` (documentação Docker da **web** já na raiz [README.md](https://github.com/rastamansp/gwan-social/blob/main/README.md))
 
 **Critério de pronto M1:** API com health; worker sobe; Compose funcional; sem regra de negócio em controller.
 

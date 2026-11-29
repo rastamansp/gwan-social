@@ -6,14 +6,14 @@ Descrever a **visão lógica** de deployment (containers, redes, dados) para **d
 
 ## Web estática — implementado (as-is)
 
-Build multi-stage ([docker/Dockerfile](../../docker/Dockerfile)): dependências npm → `npm run build` em `apps/web` → imagem **Nginx** com `dist/` e SPA fallback.
+Build multi-stage ([docker/Dockerfile](https://github.com/rastamansp/gwan-social/blob/main/docker/Dockerfile)): dependências npm → `npm run build` em `apps/web` → imagem **Nginx** com `dist/` e SPA fallback.
 
 | Cenário | Ficheiro | Rede / porta |
 |---------|----------|----------------|
-| **Local** | [docker-compose.yml](../../docker-compose.yml) | Porta host `${WEB_PORT:-8080}` → 80 no container |
-| **Produção (Traefik)** | [docker-compose-production.yml](../../docker-compose-production.yml) | Rede Docker externa `gwan`; host público via `GWAN_SOCIAL_HOST` (`.env`); TLS e entrypoint conforme Traefik do ambiente |
+| **Local** | [docker-compose.yml](https://github.com/rastamansp/gwan-social/blob/main/docker-compose.yml) | Porta host `${WEB_PORT:-8080}` → 80 no container |
+| **Produção (Traefik)** | [docker-compose-production.yml](https://github.com/rastamansp/gwan-social/blob/main/docker-compose-production.yml) | Rede Docker externa `gwan`; host público via `GWAN_SOCIAL_HOST` (`.env`); TLS e entrypoint conforme Traefik do ambiente |
 
-**URL base pública da web (produção):** https://social.gwan.com.br/ — alinhada ao valor por omissão de `GWAN_SOCIAL_HOST` em [.env.example](../../.env.example).
+**URL base pública da web (produção):** https://social.gwan.com.br/ — alinhada ao valor por omissão de `GWAN_SOCIAL_HOST` em [.env.example](https://github.com/rastamansp/gwan-social/blob/main/.env.example).
 
 Healthcheck HTTP: `GET /health` (Nginx). Variáveis de build: `VITE_*` no `docker build` — ver [environment-strategy.md](environment-strategy.md).
 
@@ -29,11 +29,11 @@ flowchart LR
 
 ## API Nest — as-is (isolada)
 
-[apps/api/docker-compose.yml](../../apps/api/docker-compose.yml) constrói e expõe **`apps/api`** (imagem `gwan-social-api`). Porta **host** por omissão **`${API_PORT:-4000}`** → **4000** no container (`PORT=4000`).
+[apps/api/docker-compose.yml](https://github.com/rastamansp/gwan-social/blob/main/apps/api/docker-compose.yml) constrói e expõe **`apps/api`** (imagem `gwan-social-api`). Porta **host** por omissão **`${API_PORT:-4000}`** → **4000** no container (`PORT=4000`).
 
-- **Dados:** feed, posts, perfis e demais leituras vêm de **PostgreSQL** (Prisma); auth JWT e utilizadores na mesma base — `DATABASE_URL`, `JWT_SECRET`, migrations — ver [`apps/api/.env.example`](../../apps/api/.env.example) e [database-schema-physical.md](../03-data-architecture/database-schema-physical.md).
+- **Dados:** feed, posts, perfis e demais leituras vêm de **PostgreSQL** (Prisma); auth JWT e utilizadores na mesma base — `DATABASE_URL`, `JWT_SECRET`, migrations — ver [`apps/api/.env.example`](https://github.com/rastamansp/gwan-social/blob/main/apps/api/.env.example) e [database-schema-physical.md](../03-data-architecture/database-schema-physical.md).
 
-**Checklist ao subir a API em produção:** `DATABASE_URL` e `JWT_SECRET` definidos; `npx prisma migrate deploy`; `CORS_ORIGINS` com a origem HTTPS da SPA; `PUBLIC_API_URL` se a API estiver atrás de proxy. O **compose de produção na raiz** ([`docker-compose-production.yml`](../../docker-compose-production.yml)) publica apenas a **web** — a API deve ser deployada à parte (este compose ou outro serviço).
+**Checklist ao subir a API em produção:** `DATABASE_URL` e `JWT_SECRET` definidos; `npx prisma migrate deploy`; `CORS_ORIGINS` com a origem HTTPS da SPA; `PUBLIC_API_URL` se a API estiver atrás de proxy. O **compose de produção na raiz** ([`docker-compose-production.yml`](https://github.com/rastamansp/gwan-social/blob/main/docker-compose-production.yml)) publica apenas a **web** — a API deve ser deployada à parte (este compose ou outro serviço).
 
 ## Stack completa — alvo ETAPA 2/3 (M1)
 

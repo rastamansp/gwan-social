@@ -44,7 +44,7 @@ O projeto serve para estudar:
 
 > **Regra-alvo do produto:** em versões futuras, **só será possível avaliar outra pessoa após uma interação registrada**, reduzindo fraude e aumentando o significado da reputação. No MVP atual, a autenticação e os votos são **locais (demonstração)**.
 
-Documentação arquitetural e de governança: [`docs/README.md`](docs/README.md).
+Documentação arquitetural e de governança: [`docs/README.md`](docs/README.md) — também publicada como site em **<https://rastamansp.github.io/gwan-social/>**.
 
 ### Ficheiro `gwan-social.fixtures.json` (seed / tooling)
 

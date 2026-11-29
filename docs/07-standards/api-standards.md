@@ -14,7 +14,7 @@ Padronizar a API HTTP exposta por **`apps/api`** (NestJS) para `web` e `mobile`.
 - **Registo / login:** `POST /api/v1/auth/register`, `POST /api/v1/auth/login` — passwords com Argon2id; respostas incluem `accessToken`, `refreshToken`, `expiresIn`, `tokenType`.  
 - **Refresh / logout:** `POST /api/v1/auth/refresh`, `POST /api/v1/auth/logout` (corpo JSON com `refreshToken`).  
 - **Sessão:** `GET /api/v1/me` com cabeçalho `Authorization: Bearer <accessToken>` devolve o perfil do utilizador na base; sem token, **`401`**.  
-- **Segredos:** `JWT_SECRET` (mín. 32 caracteres em produção), tempos em `JWT_ACCESS_EXPIRES_SEC` / `JWT_REFRESH_EXPIRES_SEC` — ver [`apps/api/.env.example`](../../apps/api/.env.example).  
+- **Segredos:** `JWT_SECRET` (mín. 32 caracteres em produção), tempos em `JWT_ACCESS_EXPIRES_SEC` / `JWT_REFRESH_EXPIRES_SEC` — ver [`apps/api/.env.example`](https://github.com/rastamansp/gwan-social/blob/main/apps/api/.env.example).  
 - **Rate limit:** rotas `/auth/*` com limite mais estrito (throttle global + override por controlador).
 
 ## Descoberta e documentação (as-is)

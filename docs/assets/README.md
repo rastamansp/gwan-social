@@ -1,6 +1,6 @@
 # Assets visuais (README / GitHub)
 
-Coloque aqui imagens referenciadas pelo [`README.md`](../../README.md) na raiz do repositório:
+Coloque aqui imagens referenciadas pelo [`README.md`](https://github.com/rastamansp/gwan-social/blob/main/README.md) na raiz do repositório:
 
 | Arquivo sugerido | Uso |
 |------------------|-----|

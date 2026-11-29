@@ -1,0 +1,114 @@
+# Site de documentação (MkDocs Material) — padrão GWAN para GitHub Pages.
+# Publicado por .github/workflows/docs.yml em https://rastamansp.github.io/gwan-social/
+# Build local (sem Python no host):
+#   docker run --rm -v "${PWD}:/work" -w /work python:3.11-slim sh -c "pip install -q -r requirements-docs.txt && mkdocs build --strict"
+
+site_name: "Gwan Social Reputation"
+site_description: "Documentação do Gwan Social Reputation (ecossistema gwan.cloud)."
+site_url: "https://rastamansp.github.io/gwan-social/"
+site_author: "GWAN Cloud"
+
+repo_name: "rastamansp/gwan-social"
+repo_url: "https://github.com/rastamansp/gwan-social"
+edit_uri: "edit/main/docs/"
+
+docs_dir: docs
+
+theme:
+  name: material
+  language: pt-BR
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-night
+        name: Tema escuro
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Tema claro
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.tabs
+    - navigation.instant
+    - navigation.indexes
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.action.edit
+
+plugins:
+  - search:
+      lang: pt
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - footnotes
+  - toc:
+      permalink: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.superfences
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.emoji
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: "https://github.com/rastamansp/gwan-social"
+
+nav:
+  - Início: README.md
+  - Governança:
+      - Princípios de arquitetura: 00-governance/architecture-principles.md
+      - Modelo de governança de releases: 00-governance/release-governance-model.md
+      - Checklist de revisão arquitetural: 00-governance/architecture-review-checklist.md
+      - Matriz de rastreabilidade: 00-governance/traceability-matrix.md
+      - Riscos, premissas e restrições: 00-governance/risk-assumptions-constraints.md
+      - Template de ADR: 00-governance/adr-template.md
+      - Diretrizes do .cursorrules: 00-governance/cursorrules-guidelines.md
+  - Visão:
+      - Definição da aplicação: 01-architecture-vision/application-definition.md
+      - Visão de arquitetura: 01-architecture-vision/vision.md
+  - Negócio:
+      - Capacidades de negócio: 02-business-architecture/business-capabilities.md
+      - Processos de negócio: 02-business-architecture/business-process-overview.md
+  - Dados:
+      - Modelo de domínio: 03-data-architecture/domain-model.md
+      - Entidades e persistência: 03-data-architecture/data-entities.md
+      - Ciclo de vida dos dados: 03-data-architecture/data-lifecycle.md
+      - Schema físico PostgreSQL: 03-data-architecture/database-schema-physical.md
+  - Aplicação:
+      - Componentes: 04-application-architecture/application-components.md
+      - Casos de uso: 04-application-architecture/use-cases.md
+      - Padrões de integração: 04-application-architecture/integration-patterns.md
+  - Tecnologia:
+      - Stack tecnológica: 05-technology-architecture/technology-stack.md
+      - Deployment: 05-technology-architecture/deployment-view.md
+      - Ambientes: 05-technology-architecture/environment-strategy.md
+  - Entrega:
+      - Roadmap do MVP: 06-delivery/mvp-roadmap.md
+      - Plano da Release 1: 06-delivery/release-1-plan.md
+      - Backlog: 06-delivery/backlog.md
+      - Tarefas e progresso: 06-delivery/project-tasks.md
+  - Padrões:
+      - Código: 07-standards/coding-standards.md
+      - Estrutura de pastas: 07-standards/folder-structure.md
+      - API REST: 07-standards/api-standards.md
+      - Banco de dados: 07-standards/database-standards.md
+      - Política do .cursorrules: 07-standards/cursorrules-standards.md
+  - Comunicação:
+      - Devlog técnico (LinkedIn): 08-linkedin/devlog-strategy.md
+  - ADRs: adr/README.md
+  - Assets: assets/README.md

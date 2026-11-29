@@ -14,13 +14,13 @@ Definir **dev**, **staging** e **produção** em termos de configuração, segre
 
 ## Variáveis (categorias)
 
-- **Database:** `DATABASE_URL` (PostgreSQL; Prisma em [`apps/api`](../../apps/api/prisma/schema.prisma) — ver [database-schema-physical.md](../03-data-architecture/database-schema-physical.md))  
+- **Database:** `DATABASE_URL` (PostgreSQL; Prisma em [`apps/api`](https://github.com/rastamansp/gwan-social/blob/main/apps/api/prisma/schema.prisma) — ver [database-schema-physical.md](../03-data-architecture/database-schema-physical.md))  
 - **Redis:** `REDIS_URL`  
 - **JWT:** `JWT_SECRET`, tempos de expiração  
 - **API:** `API_PUBLIC_URL`  
 - **Worker:** filas, concorrência, timeouts  
-- **Web (build-time Vite):** `VITE_API_URL` (URL base completa até `/api/v1`, ex. `http://localhost:4000/api/v1` em dev), `VITE_APP_NAME`, `VITE_APP_VERSION` — injetadas no bundle em `docker build` (ver [docker/Dockerfile](../../docker/Dockerfile)).  
-- **Web (Traefik / Compose produção):** `GWAN_SOCIAL_HOST` — domínio na regra `Host(\`…\`)` (ver [.env.example](../../.env.example) na raiz). URL canónica da SPA: **https://social.gwan.com.br/** (sem path para a entrada principal; rotas são client-side).
+- **Web (build-time Vite):** `VITE_API_URL` (URL base completa até `/api/v1`, ex. `http://localhost:4000/api/v1` em dev), `VITE_APP_NAME`, `VITE_APP_VERSION` — injetadas no bundle em `docker build` (ver [docker/Dockerfile](https://github.com/rastamansp/gwan-social/blob/main/docker/Dockerfile)).  
+- **Web (Traefik / Compose produção):** `GWAN_SOCIAL_HOST` — domínio na regra `Host(\`…\`)` (ver [.env.example](https://github.com/rastamansp/gwan-social/blob/main/.env.example) na raiz). URL canónica da SPA: **https://social.gwan.com.br/** (sem path para a entrada principal; rotas são client-side).
 
 Nomes exatos adicionais podem ser listados em `.env.example` à medida que a API e o worker existirem (sem segredos no Git).
 

@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Garantir que o arquivo [`.cursorrules`](../../.cursorrules) permaneça **alinhado** à baseline em `/docs` e seja atualizado de forma **controlada** quando a arquitetura evoluir.
+Garantir que o arquivo [`.cursorrules`](https://github.com/rastamansp/gwan-social/blob/main/.cursorrules) permaneça **alinhado** à baseline em `/docs` e seja atualizado de forma **controlada** quando a arquitetura evoluir.
 
 ## Quando atualizar o `.cursorrules`
 
