@@ -14,6 +14,10 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/rastamansp/gwan-social/actions/workflows/ci.yml"><img src="https://github.com/rastamansp/gwan-social/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+</p>
+
+<p align="center">
   <a href="#visao-geral">Visão geral</a> ·
   <a href="#inspiracao">Inspiração</a> ·
   <a href="#screenshots">Screenshots</a> ·
@@ -255,6 +259,21 @@ Build da API:
 npm run build:api
 npm run start --workspace=api
 ```
+
+#### Portões de qualidade (`npm run check`)
+
+O mesmo conjunto que o [CI](.github/workflows/ci.yml) roda em todo PR: lint e build da web, build
+da API e BDD da API (`prisma migrate deploy` + Cucumber). O BDD precisa de um PostgreSQL
+**descartável** em `DATABASE_URL` — as migrations são aplicadas nele:
+
+```bash
+docker run -d --name gwan-social-test-pg -p 55432:5432 \
+  -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=gwan_social_test postgres:16
+DATABASE_URL=postgresql://postgres:postgres@localhost:55432/gwan_social_test npm run check
+docker rm -f gwan-social-test-pg
+```
+
+O CI também constrói as duas imagens (`docker/Dockerfile`, `docker/Dockerfile.api`) sem publicar.
 
 #### API com Docker Compose
 

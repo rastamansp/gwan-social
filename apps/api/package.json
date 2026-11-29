@@ -12,7 +12,8 @@
     "prisma:seed": "prisma db seed",
     "prisma:studio": "prisma studio",
     "prisma:deploy": "prisma migrate deploy",
-    "test:bdd": "node ../../node_modules/@cucumber/cucumber/bin/cucumber.js --config test/bdd/cucumber.cjs"
+    "test:bdd": "node ../../node_modules/@cucumber/cucumber/bin/cucumber.js --config test/bdd/cucumber.cjs",
+    "test:bdd:ci": "prisma migrate deploy && npm run test:bdd"
   },
   "prisma": {
     "seed": "npx tsx prisma/seed.ts"
