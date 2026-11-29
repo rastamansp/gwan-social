@@ -1,0 +1,71 @@
+# Documentação (MkDocs Material) — padrão GWAN para GitHub Pages.
+#
+# - pull_request (qualquer branch de destino): só o build --strict, que falha com link quebrado.
+# - push em main tocando docs/ ou mkdocs.yml: build + publicação no Pages.
+#
+# Pré-requisito (uma vez por repo): Settings > Pages > Build and deployment >
+# Source = "GitHub Actions".
+name: docs
+
+on:
+  pull_request:
+    paths:
+      - "docs/**"
+      - "mkdocs.yml"
+      - "requirements-docs.txt"
+      - ".github/workflows/docs.yml"
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "mkdocs.yml"
+      - "requirements-docs.txt"
+      - ".github/workflows/docs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Uma publicação por vez, sem cancelar deploy em andamento; builds de PR não disputam o grupo.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('docs-pr-{0}', github.event.pull_request.number) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          # O cache:pip procura requirements.txt por padrão e falha sem ele;
+          # o padrão GWAN usa requirements-docs.txt.
+          cache-dependency-path: requirements-docs.txt
+      - name: Instalar dependências
+        run: pip install -r requirements-docs.txt
+      - name: Build do site (strict)
+        env:
+          NO_MKDOCS_2_WARNING: "1"
+        run: mkdocs build --strict --site-dir _site
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+      # actions/deploy-pages lê o artefato pelo id desde a v4.
+      actions: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
