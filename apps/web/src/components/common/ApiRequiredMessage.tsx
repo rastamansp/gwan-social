@@ -8,7 +8,7 @@ export function ApiRequiredMessage({ title = 'API necessária' }: { title?: stri
       <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
         Define <code className="rounded bg-muted px-1.5 py-0.5 text-xs">VITE_API_URL</code> em{' '}
         <code className="rounded bg-muted px-1.5 py-0.5 text-xs">apps/web/.env</code> (ex.:{' '}
-        <code className="rounded bg-muted px-1.5 py-0.5 text-xs">http://localhost:4000/api/v1</code>)
+        <code className="rounded bg-muted px-1.5 py-0.5 text-xs">http://localhost:3010/api/v1</code>)
         e reinicia o Vite. Os dados vêm apenas da base de dados.
       </p>
     </div>
