@@ -22,14 +22,16 @@ model User {
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
-  postsAuthored Post[]         @relation("PostAuthor")
-  comments      Comment[]
-  ratingsGiven  Rating[]       @relation("RatingReviewer")
-  ratingsRecv   Rating[]       @relation("RatingReviewee")
-  friendsAsUser Friendship[]   @relation("FriendshipUser")
-  friendsAsPeer Friendship[]   @relation("FriendshipFriend")
-  postMentions  PostMention[]
-  refreshTokens RefreshToken[]
+  postsAuthored    Post[]         @relation("PostAuthor")
+  comments         Comment[]
+  ratingsGiven     Rating[]       @relation("RatingReviewer")
+  ratingsRecv      Rating[]       @relation("RatingReviewee")
+  friendsAsUser    Friendship[]   @relation("FriendshipUser")
+  friendsAsPeer    Friendship[]   @relation("FriendshipFriend")
+  postMentions     PostMention[]
+  refreshTokens    RefreshToken[]
+  interactionsSent Interaction[]  @relation("InteractionFrom")
+  interactionsRecv Interaction[]  @relation("InteractionTo")
 
   @@map("users")
 }
@@ -71,9 +73,9 @@ model Post {
 }
 
 model PostMedia {
-  id       String @id
-  postId   String @map("post_id")
-  post     Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  id       String  @id
+  postId   String  @map("post_id")
+  post     Post    @relation(fields: [postId], references: [id], onDelete: Cascade)
   type     String
   url      String
   alt      String?
@@ -132,4 +134,40 @@ model PostMention {
 
   @@id([postId, userId])
   @@map("post_mentions")
+}
+
+/// Catálogo fechado de contextos de interação (MVP). Reputação é sempre por contexto.
+enum InteractionContextType {
+  social
+  transaction
+  collaboration
+  community
+}
+
+enum InteractionStatus {
+  pending
+  confirmed
+  declined
+}
+
+/// Interação entre duas pessoas: só vale como precondição de avaliação depois de `confirmed`
+/// pelo destinatário. CHECK `interactions_not_self` (from <> to) vive no SQL da migration.
+model Interaction {
+  id          String                 @id
+  fromUserId  String                 @map("from_user_id")
+  from        User                   @relation("InteractionFrom", fields: [fromUserId], references: [id], onDelete: Restrict)
+  toUserId    String                 @map("to_user_id")
+  to          User                   @relation("InteractionTo", fields: [toUserId], references: [id], onDelete: Restrict)
+  contextType InteractionContextType @map("context_type")
+  /// Origem opcional (ex.: `post_id`), sem FK: a interação sobrevive à origem.
+  source      String?
+  status      InteractionStatus      @default(pending)
+  createdAt   DateTime               @default(now()) @map("created_at")
+  confirmedAt DateTime?              @map("confirmed_at")
+  declinedAt  DateTime?              @map("declined_at")
+
+  @@index([fromUserId])
+  @@index([toUserId])
+  @@index([createdAt])
+  @@map("interactions")
 }

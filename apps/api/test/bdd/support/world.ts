@@ -10,6 +10,10 @@ export class ApiBddWorld extends World {
   testUsername?: string
   testPassword?: string
   accessToken?: string
+  /** Utilizadores nomeados por alias nos cenários de interação (ex.: "Ana"). */
+  actors: Map<string, { id: string; accessToken: string }> = new Map()
+  /** Última interação criada no cenário. */
+  lastInteractionId?: string
 
   constructor(options: IWorldOptions) {
     super(options)

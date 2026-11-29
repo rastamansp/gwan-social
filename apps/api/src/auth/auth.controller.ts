@@ -61,6 +61,7 @@ export class AuthController {
   }
 
   @Post('login')
+  @HttpCode(200)
   @ApiOperation({
     summary: 'Login (username + password)',
     description: 'Devolve novos access/refresh tokens se as credenciais forem válidas.',

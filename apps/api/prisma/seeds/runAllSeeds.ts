@@ -2,6 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import { loadFixtures } from './loadFixtures'
 import { seedComments } from './seedComments'
 import { seedFriendships } from './seedFriendships'
+import { seedInteractions } from './seedInteractions'
 import { seedPostMedia } from './seedPostMedia'
 import { seedPostMentions } from './seedPostMentions'
 import { seedPosts } from './seedPosts'
@@ -25,6 +26,8 @@ export async function runAllSeeds(prisma: PrismaClient): Promise<void> {
   await seedPostMentions(prisma, d.postMentions)
 
   await seedDemoAuthorWithPosts(prisma)
+
+  await seedInteractions(prisma, d)
 
   console.log(
     `Seed OK: ${d.users.length} users, ${d.posts.length} posts, ${d.postMedia.length} media, ${d.comments.length} comments, ${d.ratings.length} ratings, ${d.friendships.length} friendships, ${d.postMentions.length} mentions (+ demo author com 2 posts).`,

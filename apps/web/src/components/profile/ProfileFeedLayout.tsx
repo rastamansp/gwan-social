@@ -21,6 +21,8 @@ import {
 } from '@/lib/api/endpoints'
 import { ApiHttpError } from '@/lib/api/client'
 import { DeletePostConfirmModal } from '@/components/profile/DeletePostConfirmModal'
+import { ReceivedInteractionRequests } from '@/components/interactions/ReceivedInteractionRequests'
+import { RequestInteractionPanel } from '@/components/interactions/RequestInteractionPanel'
 import { UserProfileHoverLink } from '@/components/social/user-tooltip-card'
 import { mapApiPublicUserToProfile } from '@/lib/api/mapApiUserToProfile'
 import { createPostPath, loginPath, userProfileEditPath, userProfilePath } from '@/lib/routes'
@@ -409,6 +411,12 @@ export function ProfileFeedLayout({ profileUserId, accountMode = false }: Profil
                     </Link>
                   </div>
                 </div>
+              ) : null}
+
+              {canManageProfile ? <ReceivedInteractionRequests /> : null}
+
+              {isAuthenticated && !isOwnProfile ? (
+                <RequestInteractionPanel toUserId={resolvedUserId} toName={profileUser.name} />
               ) : null}
 
               <div className="mt-8 flex flex-wrap gap-6 border-t border-neutral-200 pt-4 text-sm uppercase tracking-[0.25em] text-neutral-400">
