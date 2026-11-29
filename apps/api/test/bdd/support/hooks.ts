@@ -2,7 +2,7 @@ import 'reflect-metadata'
 import { AfterAll, Before, BeforeAll, setWorldConstructor } from '@cucumber/cucumber'
 import { ValidationPipe } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
-import { ThrottlerGuard } from '@nestjs/throttler'
+import { ThrottlerGuard, ThrottlerStorage } from '@nestjs/throttler'
 import type { INestApplication } from '@nestjs/common'
 import { AppModule } from '../../../src/app.module'
 import { ApiBddWorld } from './world'
@@ -54,6 +54,12 @@ BeforeAll({ timeout: initTimeoutMs + 120_000 }, async () => {
   })
     .overrideGuard(ThrottlerGuard)
     .useValue({ canActivate: () => true })
+    // O guard global vem de APP_GUARD, que overrideGuard não alcança; sem isto o limite de
+    // /auth/* (25/min) derruba os cenários que registam vários utilizadores.
+    .overrideProvider(ThrottlerStorage)
+    .useValue({
+      increment: async () => ({ totalHits: 1, timeToExpire: 60_000, isBlocked: false, timeToBlockExpire: 0 }),
+    })
     .compile()
 
   app = moduleRef.createNestApplication()
