@@ -38,7 +38,7 @@ jobs:
           @rollup/rollup-linux-x64-gnu@4.59.0
           lightningcss-linux-x64-gnu@1.32.0
           @tailwindcss/oxide-linux-x64-gnu@4.2.2
-      - run: npm run lint:web
+      - run: npm run lint --workspace=web
       - run: npm run build:web
 
   api-build:
@@ -72,6 +72,9 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
+      # Explícitos: o job não depende dos defaults de dev (porta da API, .env local).
+      # O BDD usa supertest sobre o servidor em memória, sem abrir a PORT.
+      PORT: '3010'
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/gwan_social_test?connect_timeout=10
     steps:
       - uses: actions/checkout@v4
@@ -82,9 +85,9 @@ jobs:
       - run: npm ci
       - name: Prisma generate
         run: npm run prisma:generate --workspace=api
-      # `test:bdd` da raiz = `prisma migrate deploy` + Cucumber.
+      # `test:bdd:ci` = `prisma migrate deploy` + Cucumber (o mesmo que `npm run check` usa).
       - name: Migrations + BDD
-        run: npm run test:bdd
+        run: npm run test:bdd:ci --workspace=api
 
   docker:
     name: Docker · build ${{ matrix.image }}
