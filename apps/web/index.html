@@ -2,25 +2,44 @@
 <html lang="pt-BR" prefix="og: https://ogp.me/ns#">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/brand/gwan-social-logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gwan Social — Reputação social</title>
     <meta
       name="description"
-      content="Gwan Social — reputação social, momentos e avaliações. Experiência de demonstração inspirada em feeds editoriais e scores de confiança."
+      content="Gwan Social — reputação social por contexto: momentos, fotos e avaliações num feed de comunidade."
     />
-    <link rel="canonical" href="https://social.gwan.com.br/" />
+    <meta name="theme-color" content="#1d0b45" />
+    <link rel="canonical" href="https://social.gwan.cloud/" />
 
+    <!-- Ícones: gerados a partir de public/brand/gwan-social-logo.png -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!--
+      Pré-visualização de link (WhatsApp, Telegram, LinkedIn, X, Slack).
+      Os robôs não executam JavaScript nem resolvem URL relativa: og:image precisa ser absoluta,
+      HTTPS e leve (o WhatsApp ignora imagem grande). Se o domínio público mudar, troque aqui também.
+    -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:site_name" content="Gwan Social" />
-    <meta property="og:url" content="https://social.gwan.com.br/" />
+    <meta property="og:url" content="https://social.gwan.cloud/" />
     <meta property="og:title" content="Gwan Social — Reputação social" />
     <meta
       property="og:description"
       content="Momentos, fotos e avaliações num feed com foco em reputação e comunidade."
     />
-    <meta property="og:image" content="https://social.gwan.com.br/gwan-social-thumb.png" />
-    <meta property="og:image:alt" content="Gwan Social — ilustração com telemóvel e avaliação" />
+    <meta property="og:image" content="https://social.gwan.cloud/og-image.jpg" />
+    <meta property="og:image:secure_url" content="https://social.gwan.cloud/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Gwan Social: mão segurando um celular com uma nota de avaliação, sob três estrelas de cinco"
+    />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Gwan Social — Reputação social" />
@@ -28,7 +47,11 @@
       name="twitter:description"
       content="Momentos, fotos e avaliações num feed com foco em reputação e comunidade."
     />
-    <meta name="twitter:image" content="https://social.gwan.com.br/gwan-social-thumb.png" />
+    <meta name="twitter:image" content="https://social.gwan.cloud/og-image.jpg" />
+    <meta
+      name="twitter:image:alt"
+      content="Gwan Social: mão segurando um celular com uma nota de avaliação, sob três estrelas de cinco"
+    />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -36,7 +59,6 @@
       href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap"
       rel="stylesheet"
     />
-    <title>Gwan Social — Reputação social</title>
   </head>
   <body>
     <div id="root"></div>
