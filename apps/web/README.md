@@ -2,7 +2,7 @@
 
 Interface **React** + **TypeScript** + **Tailwind CSS v4** (plugin Vite `@tailwindcss/vite`).
 
-**URL base (produção):** https://social.gwan.com.br/ — `index.html` inclui meta **Open Graph** / **Twitter Card** e `link rel="canonical"` com esta base para partilhas e SEO.
+**URL base (produção):** https://social.gwan.cloud/ — `index.html` inclui meta **Open Graph** / **Twitter Card** e `link rel="canonical"` com esta base para partilhas e SEO.
 
 **Docker (build de produção na raiz do monorepo):** ver [README.md](../../README.md#como-executar).
 
