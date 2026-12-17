@@ -13,8 +13,11 @@ export default function LoginPage() {
   const [searchParams] = useSearchParams()
   const { isAuthenticated, login } = useAuth()
 
-  const [username, setUsername] = useState<string>(DEMO_TEST_USER)
-  const [password, setPassword] = useState<string>(DEMO_TEST_PASSWORD)
+  // A conta de teste só existe no modo demonstração (sem API). Com API, pré-preencher
+  // faria o primeiro "Entrar" responder 401, porque esse utilizador não está na base.
+  const apiMode = isApiEnabled()
+  const [username, setUsername] = useState<string>(apiMode ? '' : DEMO_TEST_USER)
+  const [password, setPassword] = useState<string>(apiMode ? '' : DEMO_TEST_PASSWORD)
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
 
@@ -24,8 +27,6 @@ export default function LoginPage() {
   if (isAuthenticated) {
     return <Navigate to={safeRedirect} replace />
   }
-
-  const apiMode = isApiEnabled()
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -85,7 +86,7 @@ export default function LoginPage() {
             required
             minLength={3}
             className="mt-1.5 w-full rounded-xl border border-border/80 bg-background px-4 py-2.5 text-sm outline-none ring-primary/20 focus:border-primary/40 focus:ring-2"
-            placeholder={DEMO_TEST_USER}
+            placeholder={apiMode ? 'o_teu_utilizador' : DEMO_TEST_USER}
           />
           <p className="mt-1.5 text-xs text-muted-foreground">
             Min. 3 caracteres: letras minúsculas, números ou _
