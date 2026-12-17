@@ -1,21 +1,22 @@
 import type { PrismaClient } from '@prisma/client'
-import { loadFixtures } from './loadFixtures'
+import { buildDemoPetsDomain } from './demoPets'
 import { seedComments } from './seedComments'
+import { seedDemoLogin, DEMO_LOGIN_PASSWORD_PLAIN, DEMO_LOGIN_USERNAME } from './seedDemoLogin'
 import { seedFriendships } from './seedFriendships'
 import { seedPostMedia } from './seedPostMedia'
 import { seedPostMentions } from './seedPostMentions'
 import { seedPosts } from './seedPosts'
 import { seedRatings } from './seedRatings'
 import { seedUsers } from './seedUsers'
-import { seedDemoAuthorWithPosts } from './seedDemoAuthorWithPosts'
-import { seedDemoLogin } from './seedDemoLogin'
 
 /**
+ * Seed de demonstração (perfis de gatos e cachorros — ver `demoPets.ts`) + a conta de login
+ * `demo` / `demo123` que a tela de login mostra pré-preenchida.
  * Ordem respeitando FKs: users → posts → media → comments → ratings → friendships → mentions.
+ * Idempotente (upsert); para trocar o conteúdo inteiro use `npm run prisma:reset-demo`.
  */
 export async function runAllSeeds(prisma: PrismaClient): Promise<void> {
-  const fixtures = loadFixtures()
-  const d = fixtures.domain
+  const d = buildDemoPetsDomain()
 
   await seedUsers(prisma, d.users)
   await seedPosts(prisma, d.posts)
@@ -25,10 +26,9 @@ export async function runAllSeeds(prisma: PrismaClient): Promise<void> {
   await seedFriendships(prisma, d.friendships)
   await seedPostMentions(prisma, d.postMentions)
 
-  await seedDemoAuthorWithPosts(prisma)
   await seedDemoLogin(prisma)
 
   console.log(
-    `Seed OK: ${d.users.length} users, ${d.posts.length} posts, ${d.postMedia.length} media, ${d.comments.length} comments, ${d.ratings.length} ratings, ${d.friendships.length} friendships, ${d.postMentions.length} mentions (+ demo author com 2 posts, + login demo/demo123).`,
+    `Seed OK: ${d.users.length} perfis, ${d.posts.length} posts, ${d.comments.length} comentários, ${d.ratings.length} avaliações, ${d.friendships.length} amizades. Login demo: ${DEMO_LOGIN_USERNAME} / ${DEMO_LOGIN_PASSWORD_PLAIN}`,
   )
 }
