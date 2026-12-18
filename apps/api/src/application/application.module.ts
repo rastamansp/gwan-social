@@ -7,6 +7,7 @@ import { CommentPostUseCase } from './use-cases/comment-post.use-case'
 import { DeleteCommentUseCase } from './use-cases/delete-comment.use-case'
 import { DeletePostUseCase } from './use-cases/delete-post.use-case'
 import { GetPostByIdUseCase } from './use-cases/get-post-by-id.use-case'
+import { GetShareMetaUseCase } from './use-cases/get-share-meta.use-case'
 import { GetUserProfileUseCase } from './use-cases/get-user-profile.use-case'
 import { ListNearbyPostsUseCase } from './use-cases/list-nearby-posts.use-case'
 import { ListUserFriendsUseCase } from './use-cases/list-user-friends.use-case'
@@ -23,6 +24,7 @@ const useCases = [
   GetFeedUseCase,
   ListNearbyPostsUseCase,
   GetPostByIdUseCase,
+  GetShareMetaUseCase,
   CreateUserPostUseCase,
   DeletePostUseCase,
   DeleteCommentUseCase,

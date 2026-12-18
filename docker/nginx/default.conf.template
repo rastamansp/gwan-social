@@ -1,0 +1,68 @@
+# Template processado pelo entrypoint da imagem nginx (envsubst) no start do container:
+# só ${SOCIAL_API_UPSTREAM} é substituída; variáveis do nginx ($uri etc.) ficam intactas.
+
+# Robôs de pré-visualização de link: não executam JavaScript, então o SPA não lhes serve
+# as metas de cada post/perfil. Para eles, /post/:id e /user/:id vêm da API (/share/...).
+map $http_user_agent $is_preview_bot {
+    default 0;
+    "~*(whatsapp|facebookexternalhit|facebot|meta-externalagent|twitterbot|telegrambot|linkedinbot|slackbot|discordbot|skypeuripreview|microsoftpreview|pinterest|redditbot|embedly|iframely|vkshare|mastodon|bluesky|signal|applebot)" 1;
+}
+
+server {
+    listen 80;
+    server_name localhost;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    gzip on;
+    gzip_types text/plain text/css application/javascript application/json image/svg+xml application/manifest+json;
+
+    # DNS embutido do Docker, consultado a cada pedido: o nginx sobe mesmo sem a API no ar.
+    resolver 127.0.0.11 valid=30s ipv6=off;
+    set $share_upstream "${SOCIAL_API_UPSTREAM}";
+
+    location = /health {
+        access_log off;
+        default_type text/plain;
+        return 200 'OK';
+    }
+
+    location = /site.webmanifest {
+        default_type application/manifest+json;
+    }
+
+    location ~ ^/post/([^/]+)/?$ {
+        if ($is_preview_bot) {
+            rewrite ^/post/([^/]+)/?$ /__share/post/$1 last;
+        }
+        try_files $uri /index.html;
+    }
+
+    location ~ ^/user/([^/]+)/?$ {
+        if ($is_preview_bot) {
+            rewrite ^/user/([^/]+)/?$ /__share/user/$1 last;
+        }
+        try_files $uri /index.html;
+    }
+
+    # Só alcançável pelo rewrite acima. Qualquer falha da API (404 de post privado ou
+    # inexistente, API fora do ar) cai no index.html, que tem a prévia genérica do site.
+    location ~ ^/__share/(post|user)/([^/]+)$ {
+        internal;
+        proxy_pass $share_upstream/api/v1/share/$1/$2;
+        proxy_set_header Accept text/html;
+        proxy_connect_timeout 3s;
+        proxy_read_timeout 5s;
+        proxy_intercept_errors on;
+        error_page 400 404 500 502 503 504 = /index.html;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2)$ {
+        expires 7d;
+        add_header Cache-Control "public, immutable";
+    }
+}
