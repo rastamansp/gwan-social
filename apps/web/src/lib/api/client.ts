@@ -1,4 +1,5 @@
-import { getAccessToken } from '@/lib/api/authStorage'
+import { getAccessToken, getRefreshToken, setAuthTokens } from '@/lib/api/authStorage'
+import { parseAuthTokensResponse } from '@/lib/api/authTokens'
 import { getApiBaseUrl } from '@/lib/api/config'
 
 export class ApiHttpError extends Error {
@@ -50,10 +51,73 @@ function wrapFetchError(err: unknown): never {
   throw err
 }
 
-function authHeaders(skipAuth?: boolean): HeadersInit {
+function authHeaders(skipAuth?: boolean): Record<string, string> {
   if (skipAuth) return {}
   const t = getAccessToken()
   return t ? { Authorization: `Bearer ${t}` } : {}
+}
+
+/**
+ * Uma renovação de cada vez. A API rotaciona o refresh token (cada uso revoga o anterior),
+ * então dois 401 simultâneos que renovassem cada um por si fariam o segundo falhar com
+ * "Sessão inválida" e deslogar quem estava com a sessão boa.
+ */
+let refreshInFlight: Promise<boolean> | null = null
+/** Refresh token que a API já recusou: um 401 que chega depois não tenta de novo com ele. */
+let rejectedRefreshToken: string | null = null
+
+async function renewAccessToken(): Promise<boolean> {
+  const refreshToken = getRefreshToken()
+  const base = getApiBaseUrl()
+  if (!refreshToken || !base || refreshToken === rejectedRefreshToken) return false
+  try {
+    const res = await fetch(joinBaseAndPath(base, '/auth/refresh'), {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refreshToken }),
+    })
+    if (!res.ok) {
+      // 401/400 = sessão revogada ou expirada. Erro de servidor não condena o token.
+      if (res.status < 500) rejectedRefreshToken = refreshToken
+      return false
+    }
+    setAuthTokens(parseAuthTokensResponse(await res.json()))
+    return true
+  } catch {
+    return false
+  }
+}
+
+function refreshAccessTokenOnce(): Promise<boolean> {
+  if (!refreshInFlight) {
+    refreshInFlight = renewAccessToken().finally(() => {
+      refreshInFlight = null
+    })
+  }
+  return refreshInFlight
+}
+
+/**
+ * `fetch` com Bearer. O access token dura 15 min (`JWT_ACCESS_EXPIRES_SEC`); ao receber 401,
+ * renova pelo refresh token e repete o pedido UMA vez. Se a renovação falhar, devolve o 401
+ * original, e quem chamou trata como sessão inválida (como antes).
+ */
+async function authFetch(url: string, init: RequestInit, skipAuth?: boolean): Promise<Response> {
+  const send = () =>
+    fetch(url, {
+      ...init,
+      headers: { ...(init.headers as Record<string, string> | undefined), ...authHeaders(skipAuth) },
+    })
+
+  const tokenSent = skipAuth ? null : getAccessToken()
+  const res = await send()
+  if (res.status !== 401 || skipAuth || !tokenSent) return res
+
+  // Outro pedido já renovou enquanto este estava em voo: basta repetir com o token novo.
+  const current = getAccessToken()
+  const renewed = current && current !== tokenSent ? true : await refreshAccessTokenOnce()
+  return renewed ? send() : res
 }
 
 export async function apiGet<T>(
@@ -85,14 +149,17 @@ export async function apiGet<T>(
       : 0
 
   try {
-    const res = await fetch(url.toString(), {
-      method: 'GET',
-      credentials: 'include',
-      signal: ctrl.signal,
-      headers: {
-        ...authHeaders(options?.skipAuth),
+    const res = await authFetch(
+      url.toString(),
+      {
+        method: 'GET',
+        credentials: 'include',
+        signal: ctrl.signal,
+        headers: {
+        },
       },
-    })
+      options?.skipAuth,
+    )
     if (!res.ok) {
       const text = await res.text()
       throw new ApiHttpError(res.status, parseErrorMessage(res.status, text))
@@ -126,14 +193,17 @@ export async function apiDelete(
       : 0
 
   try {
-    const res = await fetch(url, {
-      method: 'DELETE',
-      credentials: 'include',
-      signal: ctrl.signal,
-      headers: {
-        ...authHeaders(options?.skipAuth),
+    const res = await authFetch(
+      url,
+      {
+        method: 'DELETE',
+        credentials: 'include',
+        signal: ctrl.signal,
+        headers: {
+        },
       },
-    })
+      options?.skipAuth,
+    )
     if (res.status === 204) {
       return
     }
@@ -170,14 +240,17 @@ export async function apiDeleteJson<T>(
       : 0
 
   try {
-    const res = await fetch(url, {
-      method: 'DELETE',
-      credentials: 'include',
-      signal: ctrl.signal,
-      headers: {
-        ...authHeaders(options?.skipAuth),
+    const res = await authFetch(
+      url,
+      {
+        method: 'DELETE',
+        credentials: 'include',
+        signal: ctrl.signal,
+        headers: {
+        },
       },
-    })
+      options?.skipAuth,
+    )
     const text = await res.text()
     if (!res.ok) {
       throw new ApiHttpError(res.status, parseErrorMessage(res.status, text))
@@ -212,16 +285,19 @@ export async function apiPatch<T>(
       : 0
 
   try {
-    const res = await fetch(url, {
-      method: 'PATCH',
-      credentials: 'include',
-      signal: ctrl.signal,
-      headers: {
-        'Content-Type': 'application/json',
-        ...authHeaders(options?.skipAuth),
+    const res = await authFetch(
+      url,
+      {
+        method: 'PATCH',
+        credentials: 'include',
+        signal: ctrl.signal,
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
       },
-      body: JSON.stringify(body),
-    })
+      options?.skipAuth,
+    )
     if (res.status === 204) {
       return undefined as T
     }
@@ -262,16 +338,19 @@ export async function apiPost<T>(
       : 0
 
   try {
-    const res = await fetch(url, {
-      method: 'POST',
-      credentials: 'include',
-      signal: ctrl.signal,
-      headers: {
-        'Content-Type': 'application/json',
-        ...authHeaders(options?.skipAuth),
+    const res = await authFetch(
+      url,
+      {
+        method: 'POST',
+        credentials: 'include',
+        signal: ctrl.signal,
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
       },
-      body: JSON.stringify(body),
-    })
+      options?.skipAuth,
+    )
     if (res.status === 204) {
       return undefined as T
     }
@@ -313,15 +392,18 @@ export async function apiPostMultipart<T>(
       : 0
 
   try {
-    const res = await fetch(url, {
-      method: 'POST',
-      credentials: 'include',
-      signal: ctrl.signal,
-      headers: {
-        ...authHeaders(options?.skipAuth),
+    const res = await authFetch(
+      url,
+      {
+        method: 'POST',
+        credentials: 'include',
+        signal: ctrl.signal,
+        headers: {
+        },
+        body: formData,
       },
-      body: formData,
-    })
+      options?.skipAuth,
+    )
     if (res.status === 204) {
       return undefined as T
     }
