@@ -26,6 +26,10 @@ ENV VITE_API_URL=$VITE_API_URL \
 RUN npm run build
 
 FROM nginx:1.27-alpine AS production
-COPY docker/nginx/default.conf /etc/nginx/conf.d/default.conf
+# Template: o entrypoint do nginx gera conf.d/default.conf com envsubst no start.
+# SOCIAL_API_UPSTREAM = API alcançável pela rede Docker, para as metas por post/perfil
+# servidas aos robôs de pré-visualização (sem API, o robô recebe a prévia genérica).
+ENV SOCIAL_API_UPSTREAM=http://gwan-social-api:4000
+COPY docker/nginx/default.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /app/apps/web/dist /usr/share/nginx/html
 EXPOSE 80

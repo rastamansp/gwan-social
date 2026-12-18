@@ -5,10 +5,11 @@ import { FeedController } from './feed.controller'
 import { HealthController } from './health.controller'
 import { PostsController } from './posts.controller'
 import { SessionController } from './session.controller'
+import { ShareController } from './share.controller'
 import { UsersController } from './users.controller'
 
 @Module({
   imports: [ApplicationModule, AuthModule],
-  controllers: [HealthController, FeedController, PostsController, SessionController, UsersController],
+  controllers: [HealthController, FeedController, PostsController, SessionController, UsersController, ShareController],
 })
 export class ApiV1Module {}

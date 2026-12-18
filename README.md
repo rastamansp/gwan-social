@@ -169,7 +169,7 @@ Parar: `Ctrl+C` ou `docker compose down`.
 | [`docker-compose-production.yml`](docker-compose-production.yml) | Produção com Traefik (rede externa `gwan`) |
 | [`docker/Dockerfile`](docker/Dockerfile) | Multi-stage: dependências → build Vite → Nginx |
 | [`docker/Dockerfile.api`](docker/Dockerfile.api) | Multi-stage: `npm ci` workspaces → build `apps/api` → Node |
-| [`docker/nginx/default.conf`](docker/nginx/default.conf) | SPA, gzip, `/health` |
+| [`docker/nginx/default.conf.template`](docker/nginx/default.conf.template) | SPA, gzip, `/health`; robôs de prévia (WhatsApp, Telegram…) em `/post/:id` e `/user/:id` recebem as metas de `GET /api/v1/share/...` via `SOCIAL_API_UPSTREAM` |
 | [`.dockerignore`](.dockerignore) | Contexto de build |
 | [`.env.example`](.env.example) | Variáveis para compose de produção |
 

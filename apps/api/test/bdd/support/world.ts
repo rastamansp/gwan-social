@@ -10,6 +10,10 @@ export class ApiBddWorld extends World {
   testUsername?: string
   testPassword?: string
   accessToken?: string
+  testUserId?: string
+  /** Corpo cru e content-type (respostas HTML, ex.: /share/...) */
+  lastText?: string
+  lastContentType?: string
 
   constructor(options: IWorldOptions) {
     super(options)
