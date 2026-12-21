@@ -57,6 +57,16 @@ server {
         error_page 400 404 500 502 503 504 = /index.html;
     }
 
+    # O index.html aponta para o bundle com hash do build. Sem Cache-Control, o navegador o
+    # reaproveita por ~10% da idade do arquivo SEM perguntar ao servidor (heurística do HTTP):
+    # um index de três semanas ficava ~2 dias em cache, e quem voltava ao site depois de um
+    # deploy seguia rodando o JS antigo. `no-cache` obriga a revalidar (304 barato pelo ETag).
+    # Todo caminho até ele (`/`, fallback do SPA, error_page da prévia) é redirecionamento
+    # interno para /index.html, então este bloco cobre todos.
+    location = /index.html {
+        add_header Cache-Control "no-cache" always;
+    }
+
     location / {
         try_files $uri $uri/ /index.html;
     }
