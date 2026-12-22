@@ -7,6 +7,12 @@ export interface UserProfile {
   avatar: string
   rating: number
   ratingCount: number
+  /**
+   * `true` só quando a API confirmou zero avaliações recebidas: aí `rating` é o valor por
+   * omissão (4.0), não uma média, e a interface não deve mostrar nota nem nível.
+   * Perfis provisórios (a carregar, dica de comentário) deixam `undefined`.
+   */
+  unrated?: boolean
   /** Linha curta (coluna `headline` na API / BD). */
   headline: string
   bio: string

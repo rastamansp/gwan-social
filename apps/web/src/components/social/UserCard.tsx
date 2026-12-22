@@ -1,6 +1,6 @@
 import type { UserProfile } from '@/data/legacyFeed.types'
 import { UserProfileHoverLink } from '@/components/social/user-tooltip-card'
-import { getTierColor, getTierLabel } from '@/data/user-profile-ui'
+import { getTierColor, getTierLabel, isUnrated, NO_RATINGS_LABEL } from '@/data/user-profile-ui'
 import { StarRating } from '@/components/social/StarRating'
 import { cn } from '@/lib/utils'
 
@@ -37,14 +37,16 @@ export function UserCard({ user, onRate, animationDelay = 0 }: UserCardProps) {
             >
               {user.name}
             </UserProfileHoverLink>
-            <span
-              className={cn(
-                'rounded-full bg-muted px-2 py-0.5 font-display text-xs font-semibold',
-                getTierColor(user.tier),
-              )}
-            >
-              {getTierLabel(user.tier)}
-            </span>
+            {isUnrated(user) ? null : (
+              <span
+                className={cn(
+                  'rounded-full bg-muted px-2 py-0.5 font-display text-xs font-semibold',
+                  getTierColor(user.tier),
+                )}
+              >
+                {getTierLabel(user.tier)}
+              </span>
+            )}
           </div>
           <UserProfileHoverLink
             userId={user.id}
@@ -53,18 +55,27 @@ export function UserCard({ user, onRate, animationDelay = 0 }: UserCardProps) {
           >
             {user.handle}
           </UserProfileHoverLink>
-          <div className="mt-1.5 flex items-center gap-2">
-            <span className="font-display text-lg font-bold tabular-nums">{user.rating.toFixed(1)}</span>
-            <StarRating
-              rating={user.rating}
-              size="sm"
-              interactive={!!onRate}
-              onRate={(v) => onRate?.(user.id, v)}
-            />
-            <span className="text-xs text-muted-foreground">
-              ({user.ratingCount.toLocaleString()})
-            </span>
-          </div>
+          {isUnrated(user) ? (
+            <div className="mt-1.5 flex items-center gap-2">
+              <span className="text-sm text-muted-foreground">{NO_RATINGS_LABEL}</span>
+              {onRate ? (
+                <StarRating rating={0} size="sm" interactive onRate={(v) => onRate(user.id, v)} />
+              ) : null}
+            </div>
+          ) : (
+            <div className="mt-1.5 flex items-center gap-2">
+              <span className="font-display text-lg font-bold tabular-nums">{user.rating.toFixed(1)}</span>
+              <StarRating
+                rating={user.rating}
+                size="sm"
+                interactive={!!onRate}
+                onRate={(v) => onRate?.(user.id, v)}
+              />
+              <span className="text-xs text-muted-foreground">
+                ({user.ratingCount.toLocaleString('pt-BR')})
+              </span>
+            </div>
+          )}
           {[user.headline, user.bio].some((s) => s.trim()) ? (
             <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">
               {[user.headline, user.bio].map((s) => s.trim()).filter(Boolean).join(' · ')}

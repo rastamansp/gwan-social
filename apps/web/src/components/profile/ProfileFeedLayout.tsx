@@ -9,7 +9,7 @@ import type { Post, UserProfile } from '@/data/legacyFeed.types'
 import type { ProfileRatedEntry, ProfileRatingGivenEntry } from '@/data/fixture-types'
 import { formatRelativeTime, socialPostToLegacyPost } from '@/data/socialPosts.adapters'
 import { featuredMomentRating } from '@/data/ui-constants'
-import { getTierColor, getTierLabel } from '@/data/user-profile-ui'
+import { getTierColor, getTierLabel, isUnrated, NO_RATINGS_LABEL } from '@/data/user-profile-ui'
 import { isApiEnabled } from '@/lib/api/config'
 import {
   fetchDeletePost,
@@ -193,6 +193,7 @@ export function ProfileFeedLayout({ profileUserId, accountMode = false }: Profil
   const emptyDashboard = { photos: 0, rated: 0, friendsLabel: '0' }
   const dashboardStats = apiBundle?.dashboard ?? emptyDashboard
   const userPosts = apiBundle?.posts ?? []
+  const userPhotos = userPosts.filter((p): p is typeof p & { image: string } => Boolean(p.image))
   const profileFriends = apiBundle?.friends ?? []
   const expectRatingsGivenTab = Boolean(
     resolvedUserId && sessionUserId && resolvedUserId === sessionUserId && isAuthenticated,
@@ -335,14 +336,20 @@ export function ProfileFeedLayout({ profileUserId, accountMode = false }: Profil
                         first
                       )}
                     </h1>
-                    <div className="mt-3 flex flex-wrap items-center gap-3">
-                      <span className="font-display text-4xl font-light tabular-nums text-neutral-900 md:text-6xl">
-                        {profileUser.rating.toFixed(3)}
-                      </span>
-                      <span className="rounded-full bg-neutral-900 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-white">
-                        {getTierLabel(profileUser.tier)}
-                      </span>
-                    </div>
+                    {isUnrated(profileUser) ? (
+                      <p className="mt-3 font-display text-xl font-light text-neutral-500 md:text-2xl">
+                        {NO_RATINGS_LABEL}
+                      </p>
+                    ) : (
+                      <div className="mt-3 flex flex-wrap items-center gap-3">
+                        <span className="font-display text-4xl font-light tabular-nums text-neutral-900 md:text-6xl">
+                          {profileUser.rating.toFixed(3)}
+                        </span>
+                        <span className="rounded-full bg-neutral-900 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-white">
+                          {getTierLabel(profileUser.tier)}
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -514,12 +521,15 @@ export function ProfileFeedLayout({ profileUserId, accountMode = false }: Profil
               </>
             )}
 
-            {section === 'photos' && (
-              <div className="px-6 py-8 md:px-8">
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  {userPosts
-                    .filter((p): p is typeof p & { image: string } => Boolean(p.image))
-                    .map((p) => (
+            {section === 'photos' &&
+              (userPhotos.length === 0 ? (
+                <div className="border-t border-neutral-200 px-6 py-14 text-center text-sm text-neutral-500 md:px-8">
+                  Nenhuma foto publicada neste perfil.
+                </div>
+              ) : (
+                <div className="px-6 py-8 md:px-8">
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    {userPhotos.map((p) => (
                       <div
                         key={p.id}
                         className="aspect-square overflow-hidden rounded-2xl bg-stone-100 ring-1 ring-black/5"
@@ -527,9 +537,9 @@ export function ProfileFeedLayout({ profileUserId, accountMode = false }: Profil
                         <img src={p.image} alt="" className="h-full w-full object-cover" />
                       </div>
                     ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              ))}
 
             {section === 'rated' && (
               <div className="border-t border-neutral-200 px-6 py-6 md:px-8">
@@ -752,19 +762,25 @@ export function ProfileFeedLayout({ profileUserId, accountMode = false }: Profil
                           <h3 className="truncate font-display font-semibold text-neutral-900">
                             {friend.name}
                           </h3>
-                          <span
-                            className={cn(
-                              'rounded-full bg-white px-2 py-0.5 font-display text-xs font-semibold ring-1 ring-black/5',
-                              getTierColor(friend.tier),
-                            )}
-                          >
-                            {getTierLabel(friend.tier)}
-                          </span>
+                          {isUnrated(friend) ? null : (
+                            <span
+                              className={cn(
+                                'rounded-full bg-white px-2 py-0.5 font-display text-xs font-semibold ring-1 ring-black/5',
+                                getTierColor(friend.tier),
+                              )}
+                            >
+                              {getTierLabel(friend.tier)}
+                            </span>
+                          )}
                         </div>
                         <p className="text-sm text-neutral-500">{friend.handle}</p>
-                        <p className="mt-1 font-display text-lg font-light tabular-nums text-neutral-900">
-                          {friend.rating.toFixed(3)}
-                        </p>
+                        {isUnrated(friend) ? (
+                          <p className="mt-1 text-sm text-neutral-500">{NO_RATINGS_LABEL}</p>
+                        ) : (
+                          <p className="mt-1 font-display text-lg font-light tabular-nums text-neutral-900">
+                            {friend.rating.toFixed(3)}
+                          </p>
+                        )}
                         {[friend.headline, friend.bio].some((s) => s.trim()) ? (
                           <p className="mt-1 line-clamp-2 text-xs text-neutral-500">
                             {[friend.headline, friend.bio].map((s) => s.trim()).filter(Boolean).join(' · ')}
