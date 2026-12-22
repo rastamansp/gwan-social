@@ -35,21 +35,6 @@ const SECTIONS: { id: ProfileSection; label: string }[] = [
   { id: 'friends', label: 'Amigos' },
 ]
 
-function tierBadgeLabel(tier: UserProfile['tier']) {
-  switch (tier) {
-    case 'elite':
-      return 'Prime User'
-    case 'premium':
-      return 'Premium'
-    case 'standard':
-      return 'Standard'
-    case 'low':
-      return 'Basic'
-    default:
-      return 'Member'
-  }
-}
-
 function splitDisplayName(name: string) {
   const parts = name.trim().split(/\s+/)
   if (parts.length <= 1) return { first: name, last: '' }
@@ -355,7 +340,7 @@ export function ProfileFeedLayout({ profileUserId, accountMode = false }: Profil
                         {profileUser.rating.toFixed(3)}
                       </span>
                       <span className="rounded-full bg-neutral-900 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-white">
-                        {tierBadgeLabel(profileUser.tier)}
+                        {getTierLabel(profileUser.tier)}
                       </span>
                     </div>
                   </div>

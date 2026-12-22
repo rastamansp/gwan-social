@@ -13,8 +13,6 @@ export class GetUserProfileUseCase {
   async execute(userId: string): Promise<PublicProfileDto | null> {
     const user = await this.prisma.user.findUnique({ where: { id: userId } })
     if (!user) return null
-    const map = await this.socialScores.scoresForUserIds([userId])
-    const socialScore = map.get(userId) ?? 4
-    return publicUserFromPrisma(user, socialScore)
+    return publicUserFromPrisma(user, await this.socialScores.statsForUserId(userId))
   }
 }

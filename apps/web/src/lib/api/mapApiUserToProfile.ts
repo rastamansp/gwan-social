@@ -10,6 +10,8 @@ export interface ApiPublicUserDto {
   headline?: string | null
   bio: string | null
   socialScore: number
+  /** Avaliações recebidas; `0` = `socialScore` ainda é o valor por omissão. Ausente em APIs antigas. */
+  ratingCount?: number
   reputationByContext: Record<string, number>
 }
 
@@ -17,10 +19,6 @@ export interface ApiPublicUserDto {
 export interface ApiMeUserDto extends ApiPublicUserDto {
   handle: string
   email?: string | null
-}
-
-function ratingCountFromScore(score: number): number {
-  return Math.max(50, Math.round(score * 420))
 }
 
 export function mapApiPublicUserToProfile(dto: ApiPublicUserDto): UserProfile {
@@ -31,7 +29,7 @@ export function mapApiPublicUserToProfile(dto: ApiPublicUserDto): UserProfile {
     handle: `@${dto.username}`,
     avatar: dto.avatarUrl,
     rating,
-    ratingCount: ratingCountFromScore(rating),
+    ratingCount: dto.ratingCount ?? 0,
     headline: (dto.headline ?? '').trim(),
     bio: (dto.bio ?? '').trim(),
     tier: scoreToTier(rating),

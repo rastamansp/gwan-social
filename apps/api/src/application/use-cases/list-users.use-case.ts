@@ -36,10 +36,10 @@ export class ListUsersUseCase {
     const pageRows = hasMore ? rows.slice(0, lim) : rows
 
     const ids = pageRows.map((u) => u.id)
-    const scoreMap = await this.socialScores.scoresForUserIds(ids)
+    const statsMap = await this.socialScores.statsForUserIds(ids)
 
     const items: PublicProfileDto[] = pageRows.map((u) =>
-      publicUserFromPrisma(u, scoreMap.get(u.id) ?? 4),
+      publicUserFromPrisma(u, statsMap.get(u.id) ?? { score: 4, count: 0 }),
     )
 
     const nextIndex = skip + pageRows.length

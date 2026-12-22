@@ -24,6 +24,12 @@ export class PublicProfileResponseDto {
   socialScore!: number
 
   @ApiProperty({
+    description: 'Avaliações recebidas. `0` indica que `socialScore` ainda é o valor por omissão (4), não uma média.',
+    example: 12,
+  })
+  ratingCount!: number
+
+  @ApiProperty({
     description: 'Scores por tipo de contexto de reputação',
     example: { social: 4.2, commerce: 4.5 },
     type: 'object',

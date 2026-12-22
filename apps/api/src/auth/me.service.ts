@@ -27,8 +27,7 @@ export class MeService {
       if (!user) {
         return { kind: 'unauthorized' }
       }
-      const map = await this.socialScores.scoresForUserIds([user.id])
-      const dto = buildMeUserDtoFromPrisma(user, map.get(user.id) ?? 4)
+      const dto = buildMeUserDtoFromPrisma(user, await this.socialScores.statsForUserId(user.id))
       return { kind: 'ok', dto }
     } catch {
       return { kind: 'unauthorized' }
