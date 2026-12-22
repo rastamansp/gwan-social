@@ -2,6 +2,7 @@ import { Controller, Get, Header, NotFoundException, Param } from '@nestjs/commo
 import { ConfigService } from '@nestjs/config'
 import { ApiNotFoundResponse, ApiOkResponse, ApiOperation, ApiProduces, ApiTags } from '@nestjs/swagger'
 import { GetShareMetaUseCase } from '../../../application/use-cases/get-share-meta.use-case'
+import { ResolveUserRefUseCase } from '../../../application/use-cases/resolve-user-ref.use-case'
 import { publicWebBase } from '../../../config'
 import { renderShareHtml } from '../share/share-html'
 
@@ -17,6 +18,7 @@ const SHARE_CACHE = 'public, max-age=300'
 export class ShareController {
   constructor(
     private readonly shareMeta: GetShareMetaUseCase,
+    private readonly resolveUserRef: ResolveUserRefUseCase,
     private readonly config: ConfigService,
   ) {}
 
@@ -44,8 +46,9 @@ export class ShareController {
   @ApiProduces('text/html')
   @ApiOkResponse({ description: 'HTML mínimo com `og:*` e `twitter:*`.' })
   @ApiNotFoundResponse({ description: 'Perfil inexistente.' })
-  async user(@Param('userId') userId: string): Promise<string> {
-    const meta = await this.shareMeta.forProfile(userId)
+  async user(@Param('userId') userRef: string): Promise<string> {
+    const userId = await this.resolveUserRef.execute(userRef)
+    const meta = userId ? await this.shareMeta.forProfile(userId) : null
     if (!meta) throw new NotFoundException('Utilizador não encontrado')
     return renderShareHtml(meta, this.webBase())
   }

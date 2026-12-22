@@ -26,6 +26,7 @@ import { ListUsersUseCase } from '../../../application/use-cases/list-users.use-
 import { ListUserPostsUseCase } from '../../../application/use-cases/list-user-posts.use-case'
 import { ListUserRatingsGivenUseCase } from '../../../application/use-cases/list-user-ratings-given.use-case'
 import { ListUserRatingsReceivedUseCase } from '../../../application/use-cases/list-user-ratings-received.use-case'
+import { ResolveUserRefUseCase } from '../../../application/use-cases/resolve-user-ref.use-case'
 import { HttpExceptionResponseDto } from '../swagger/error-responses.dto'
 import {
   cursorDesc,
@@ -42,6 +43,8 @@ import { PublicProfileResponseDto } from '../swagger/public-profile-response.dto
 
 const userNotFound = () => new NotFoundException('Utilizador não encontrado')
 
+const userRefDesc = 'Id do utilizador ou nome de utilizador (`demo` ou `@demo`).'
+
 @ApiTags('Utilizadores')
 @Controller()
 export class UsersController {
@@ -52,8 +55,16 @@ export class UsersController {
     private readonly listUserRatingsGiven: ListUserRatingsGivenUseCase,
     private readonly listUserFriends: ListUserFriendsUseCase,
     private readonly getUserProfile: GetUserProfileUseCase,
+    private readonly resolveUserRef: ResolveUserRefUseCase,
     private readonly meService: MeService,
   ) {}
+
+  /** Id interno a partir do parâmetro da rota (id ou nome de utilizador); 404 se não existir. */
+  private async userIdOf(userRef: string): Promise<string> {
+    const userId = await this.resolveUserRef.execute(userRef)
+    if (!userId) throw userNotFound()
+    return userId
+  }
 
   @Get('users')
   @ApiOperation({
@@ -78,7 +89,7 @@ export class UsersController {
     summary: 'Posts do autor',
     description: 'Posts do utilizador, ordenados como no feed; paginação por cursor.',
   })
-  @ApiParam({ name: 'userId', example: 'user_001' })
+  @ApiParam({ name: 'userId', example: 'user_001', description: userRefDesc })
   @ApiQuery({
     name: 'limit',
     required: false,
@@ -89,10 +100,11 @@ export class UsersController {
   @ApiOkResponse({ type: PaginatedSocialPostDto })
   @ApiNotFoundResponse({ description: 'Utilizador inexistente.', type: HttpExceptionResponseDto })
   async userPosts(
-    @Param('userId') userId: string,
+    @Param('userId') userRef: string,
     @Query('limit') limit?: string,
     @Query('cursor') cursor?: string,
   ) {
+    const userId = await this.userIdOf(userRef)
     const page = await this.listUserPosts.execute({ userId, limit, cursor })
     if (!page) throw userNotFound()
     return page
@@ -103,7 +115,7 @@ export class UsersController {
     summary: 'Avaliações recebidas',
     description: 'Lista paginada de avaliações onde o utilizador é o avaliado.',
   })
-  @ApiParam({ name: 'userId', example: 'user_001' })
+  @ApiParam({ name: 'userId', example: 'user_001', description: userRefDesc })
   @ApiQuery({
     name: 'limit',
     required: false,
@@ -114,10 +126,11 @@ export class UsersController {
   @ApiOkResponse({ type: PaginatedProfileRatedEntryDto })
   @ApiNotFoundResponse({ type: HttpExceptionResponseDto })
   async userRatings(
-    @Param('userId') userId: string,
+    @Param('userId') userRef: string,
     @Query('limit') limit?: string,
     @Query('cursor') cursor?: string,
   ) {
+    const userId = await this.userIdOf(userRef)
     const page = await this.listUserRatings.execute({ userId, limit, cursor })
     if (!page) throw userNotFound()
     return page
@@ -130,7 +143,7 @@ export class UsersController {
     description:
       'Lista paginada onde o utilizador é o avaliador (`reviewer`). Só o próprio utilizador autenticado pode consultar.',
   })
-  @ApiParam({ name: 'userId', example: 'user_001' })
+  @ApiParam({ name: 'userId', example: 'user_001', description: userRefDesc })
   @ApiQuery({
     name: 'limit',
     required: false,
@@ -144,11 +157,12 @@ export class UsersController {
   @ApiNotFoundResponse({ type: HttpExceptionResponseDto })
   async userRatingsGiven(
     @Req() req: Request,
-    @Param('userId') userId: string,
+    @Param('userId') userRef: string,
     @Query('limit') limit?: string,
     @Query('cursor') cursor?: string,
   ) {
     const meUserId = await this.meService.requireUserIdFromBearer(req.headers.authorization)
+    const userId = await this.userIdOf(userRef)
     if (meUserId !== userId) {
       throw new ForbiddenException('Só podes consultar as tuas próprias avaliações feitas.')
     }
@@ -162,7 +176,7 @@ export class UsersController {
     summary: 'Amigos (IDs)',
     description: 'IDs de utilizadores com amizade aceite; limite máximo 100 por página.',
   })
-  @ApiParam({ name: 'userId', example: 'user_001' })
+  @ApiParam({ name: 'userId', example: 'user_001', description: userRefDesc })
   @ApiQuery({
     name: 'limit',
     required: false,
@@ -173,10 +187,11 @@ export class UsersController {
   @ApiOkResponse({ type: PaginatedFriendIdsDto })
   @ApiNotFoundResponse({ type: HttpExceptionResponseDto })
   async userFriends(
-    @Param('userId') userId: string,
+    @Param('userId') userRef: string,
     @Query('limit') limit?: string,
     @Query('cursor') cursor?: string,
   ) {
+    const userId = await this.userIdOf(userRef)
     const page = await this.listUserFriends.execute({ userId, limit, cursor })
     if (!page) throw userNotFound()
     return page
@@ -188,11 +203,11 @@ export class UsersController {
     description:
       'Perfil público a partir de PostgreSQL (reputação derivada das avaliações recebidas).',
   })
-  @ApiParam({ name: 'userId', example: 'user_001' })
+  @ApiParam({ name: 'userId', example: 'user_001', description: userRefDesc })
   @ApiOkResponse({ type: PublicProfileResponseDto })
   @ApiNotFoundResponse({ type: HttpExceptionResponseDto })
-  async userProfile(@Param('userId') userId: string) {
-    const user = await this.getUserProfile.execute(userId)
+  async userProfile(@Param('userId') userRef: string) {
+    const user = await this.getUserProfile.execute(await this.userIdOf(userRef))
     if (!user) throw userNotFound()
     return user
   }
