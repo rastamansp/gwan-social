@@ -16,6 +16,7 @@ import { ListUserPostsUseCase } from './use-cases/list-user-posts.use-case'
 import { ListUserRatingsGivenUseCase } from './use-cases/list-user-ratings-given.use-case'
 import { ListUserRatingsReceivedUseCase } from './use-cases/list-user-ratings-received.use-case'
 import { RatePostUseCase } from './use-cases/rate-post.use-case'
+import { ResolveUserRefUseCase } from './use-cases/resolve-user-ref.use-case'
 import { UpdateMyProfileUseCase } from './use-cases/update-my-profile.use-case'
 import { UploadProfileAvatarUseCase } from './use-cases/upload-profile-avatar.use-case'
 
@@ -31,6 +32,7 @@ const useCases = [
   CommentPostUseCase,
   RatePostUseCase,
   GetUserProfileUseCase,
+  ResolveUserRefUseCase,
   ListUserPostsUseCase,
   ListUserRatingsReceivedUseCase,
   ListUserRatingsGivenUseCase,
