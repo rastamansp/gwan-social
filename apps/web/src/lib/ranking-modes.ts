@@ -4,22 +4,22 @@ export const RANKING_MODES = [
   {
     id: 'reputation' as const,
     label: 'Reputação',
-    hint: 'Ordenado pela média global de estrelas.',
+    hint: 'Ordenado pela média de estrelas recebidas.',
   },
   {
     id: 'volume' as const,
     label: 'Volume',
-    hint: 'Quem acumula mais avaliações na rede (mock).',
+    hint: 'Quem recebeu mais avaliações.',
   },
   {
     id: 'tier' as const,
     label: 'Nível',
-    hint: 'Elite primeiro, depois Premium, Padrão e Basic; desempate pela média.',
+    hint: 'Elite primeiro, depois Premium, Padrão e Baixo; desempate pela média.',
   },
   {
     id: 'engagement' as const,
     label: 'Engajamento',
-    hint: 'Combinação nota × log(1 + avaliações) — mock de “força” na comunidade.',
+    hint: 'Nota × log(1 + avaliações): a média pesa mais quando vem de muitas avaliações.',
   },
 ]
 

@@ -66,7 +66,6 @@ export class UploadProfileAvatarUseCase {
       throw new NotFoundException('Utilizador não encontrado.')
     }
 
-    const map = await this.socialScores.scoresForUserIds([user.id])
-    return buildMeUserDtoFromPrisma(user, map.get(user.id) ?? 4)
+    return buildMeUserDtoFromPrisma(user, await this.socialScores.statsForUserId(user.id))
   }
 }
