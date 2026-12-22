@@ -1,5 +1,5 @@
 import type { UserProfile } from '@/data/legacyFeed.types'
-import { getTierColor, getTierLabel } from '@/data/user-profile-ui'
+import { getTierColor, getTierLabel, isUnrated, NO_RATINGS_LABEL } from '@/data/user-profile-ui'
 import { AVATAR_FALLBACK } from '@/data/ui-constants'
 import { cn } from '@/lib/utils'
 
@@ -52,19 +52,23 @@ export function UserTooltipCard({ state, className }: UserTooltipCardProps) {
             {state.profile.handle.trim() ? (
               <p className="truncate text-xs text-muted-foreground">{state.profile.handle}</p>
             ) : null}
-            <div className="mt-1.5 flex flex-wrap items-center gap-2">
-              <span className="font-display text-lg font-bold tabular-nums text-foreground">
-                {state.profile.rating.toFixed(1)}
-              </span>
-              <span
-                className={cn(
-                  'rounded-full bg-muted px-2 py-0.5 font-display text-[10px] font-semibold uppercase tracking-wide',
-                  getTierColor(state.profile.tier),
-                )}
-              >
-                {getTierLabel(state.profile.tier)}
-              </span>
-            </div>
+            {isUnrated(state.profile) ? (
+              <p className="mt-1.5 text-xs text-muted-foreground">{NO_RATINGS_LABEL}</p>
+            ) : (
+              <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                <span className="font-display text-lg font-bold tabular-nums text-foreground">
+                  {state.profile.rating.toFixed(1)}
+                </span>
+                <span
+                  className={cn(
+                    'rounded-full bg-muted px-2 py-0.5 font-display text-[10px] font-semibold uppercase tracking-wide',
+                    getTierColor(state.profile.tier),
+                  )}
+                >
+                  {getTierLabel(state.profile.tier)}
+                </span>
+              </div>
+            )}
           </div>
         </div>
       )}

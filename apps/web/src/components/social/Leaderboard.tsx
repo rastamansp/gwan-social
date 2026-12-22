@@ -8,7 +8,7 @@ import { useRankingProfiles } from '@/hooks/useRankingProfiles'
 import type { RankingMode } from '@/lib/ranking-modes'
 import { StarRating } from '@/components/social/StarRating'
 import { cn } from '@/lib/utils'
-import { getTierColor, getTierLabel } from '@/data/user-profile-ui'
+import { getTierColor, getTierLabel, isUnrated, NO_RATINGS_LABEL } from '@/data/user-profile-ui'
 
 function tierOrder(tier: UserProfile['tier']): number {
   switch (tier) {
@@ -27,7 +27,7 @@ function tierOrder(tier: UserProfile['tier']): number {
 
 /** Sem avaliações, a nota é o valor por omissão da API (4.0), não uma média: não entra na disputa. */
 function isRated(user: UserProfile): boolean {
-  return user.ratingCount > 0
+  return !isUnrated(user)
 }
 
 function ratingsLabel(count: number): string {
@@ -135,7 +135,7 @@ export function Leaderboard({ mode }: LeaderboardProps) {
               <span className="block truncate font-display text-sm font-medium">{user.name}</span>
               <span className="text-xs text-muted-foreground">
                 {!isRated(user) ? (
-                  <>Sem avaliações ainda</>
+                  <>{NO_RATINGS_LABEL}</>
                 ) : mode === 'volume' ? (
                   <>
                     {ratingsLabel(user.ratingCount)} · média {user.rating.toFixed(1)}

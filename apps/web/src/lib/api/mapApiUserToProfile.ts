@@ -30,6 +30,7 @@ export function mapApiPublicUserToProfile(dto: ApiPublicUserDto): UserProfile {
     avatar: dto.avatarUrl,
     rating,
     ratingCount: dto.ratingCount ?? 0,
+    unrated: dto.ratingCount === 0,
     headline: (dto.headline ?? '').trim(),
     bio: (dto.bio ?? '').trim(),
     tier: scoreToTier(rating),
