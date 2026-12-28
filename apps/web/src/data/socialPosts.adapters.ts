@@ -109,6 +109,7 @@ export function socialPostToLegacyPost(sp: SocialPost): Post {
     likes: sp.stats.likes,
     timestamp: formatRelativeTime(sp.createdAt),
     rating: sp.ratings.average,
+    unrated: sp.stats.ratingsCount === 0,
   }
 }
 
