@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { ImageIcon, Sparkles, Trash2 } from 'lucide-react'
 import { useSessionUser } from '@/contexts/SessionUserContext'
 import type { Post } from '@/data/legacyFeed.types'
+import { NO_RATINGS_LABEL, isUnrated } from '@/data/user-profile-ui'
 import { cn } from '@/lib/utils'
 
 interface ProfileMomentCardProps {
@@ -137,9 +138,13 @@ export function ProfileMomentCard({
         </p>
 
         <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-stone-200/80 pt-3 text-xs text-neutral-500">
-          <span className="font-display tabular-nums text-neutral-800">
-            ★ {post.rating.toFixed(1)}
-          </span>
+          {isUnrated(post) ? (
+            <span className="text-neutral-500">{NO_RATINGS_LABEL}</span>
+          ) : (
+            <span className="font-display tabular-nums text-neutral-800">
+              ★ {post.rating.toFixed(1)}
+            </span>
+          )}
           <span className="tabular-nums">{post.likes.toLocaleString()} gostos</span>
         </div>
 

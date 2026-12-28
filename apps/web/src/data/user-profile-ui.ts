@@ -1,11 +1,17 @@
-import type { UserProfile } from '@/data/legacyFeed.types'
+import type { Post, UserProfile } from '@/data/legacyFeed.types'
 
-/** Texto mostrado no lugar da nota e do nível de quem ainda não recebeu avaliações. */
+/**
+ * Texto mostrado no lugar da nota (e do nível, num perfil) de quem ainda não recebeu
+ * avaliações — perfil ou publicação.
+ */
 export const NO_RATINGS_LABEL = 'Sem avaliações ainda'
 
-/** A API confirmou zero avaliações: a nota é o valor por omissão, não uma média. */
-export function isUnrated(user: Pick<UserProfile, 'unrated'>): boolean {
-  return user.unrated === true
+/**
+ * A API confirmou zero avaliações: a nota é o valor por omissão (4.0 num perfil, 0 numa
+ * publicação), não uma média.
+ */
+export function isUnrated(subject: Pick<UserProfile, 'unrated'> | Pick<Post, 'unrated'>): boolean {
+  return subject.unrated === true
 }
 
 export function getTierColor(tier: UserProfile['tier']) {

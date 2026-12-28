@@ -29,6 +29,11 @@ export interface Post {
   likes: number
   timestamp: string
   rating: number
+  /**
+   * `true` só quando a API confirmou zero avaliações da publicação: aí `rating` é 0 por
+   * omissão, não uma média, e a interface não deve mostrar a nota.
+   */
+  unrated?: boolean
 }
 
 export interface EditorialPost {
